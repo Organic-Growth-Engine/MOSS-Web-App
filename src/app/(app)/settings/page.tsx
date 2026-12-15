@@ -27,8 +27,11 @@ import { appUrl, useFollowUrl } from "@/lib/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { Panel, PanelTitle } from "@/components/shared/panel";
 import { ErrorState, LoadingBlock, Notice, type NoticeState } from "@/components/shared/query-state";
+import { Segmented } from "@/components/shared/segmented";
 import { StatusPill } from "@/components/shared/status-pill";
 import { Button } from "@/components/ui/button";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Switch } from "@/components/ui/switch";
 import {
   Dialog,
   DialogContent,
@@ -169,7 +172,7 @@ function SettingsForm({
     <div className={variant === "compact" ? "mt-4 divide-y" : "mt-5 divide-y"}>
       {members.map((member) => (
         <div key={member.userId} className={`flex items-center gap-3 ${variant === "compact" ? "py-3" : "py-4"}`}>
-          <span className={`flex items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-primary ${variant === "compact" ? "size-9" : "size-10"}`}>
+          <span className={`flex items-center justify-center rounded-full bg-primary-soft text-[13px] font-semibold ${variant === "compact" ? "size-9" : "size-10"}`}>
             {member.initials}
           </span>
           <div className="min-w-0 flex-1">
@@ -180,19 +183,19 @@ function SettingsForm({
             <p className="text-xs text-muted-foreground">{member.email}</p>
           </div>
           {variant === "compact" ? (
-            <select
+            <NativeSelect
               aria-label={`${member.name} role`}
               value={roles[member.userId] ?? member.role}
               disabled={!canAdmin}
               onChange={(e) => setRoles((r) => ({ ...r, [member.userId]: e.target.value as Role }))}
-              className="h-8 rounded-md border bg-background px-2 text-xs"
+              className="h-9 rounded-lg"
             >
               {(["owner", "admin", "editor"] as const).map((r) => (
                 <option key={r} value={r} disabled={r === "owner" && myRole !== "owner"}>
                   {roleLabel[r]}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           ) : (
             <StatusPill>{roleLabel[member.role]}</StatusPill>
           )}
@@ -204,8 +207,8 @@ function SettingsForm({
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Make yourself at home."
-        description={`The people, preferences and details behind ${workspace.name}.`}
+        title="Workspaces"
+        description={`People, plan and preferences for ${workspace.name}.`}
         actions={
           <Button onClick={save} disabled={saving}>
             <Save aria-hidden /> {saving ? "Saving…" : "Save changes"}
@@ -213,36 +216,24 @@ function SettingsForm({
         }
       />
       {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
-      <div className="flex gap-1 overflow-x-auto border-b" role="tablist" aria-label="Settings sections">
-        {tabs.map((item) => (
-          <button
-            key={item}
-            role="tab"
-            aria-selected={tab === item}
-            onClick={() => setTab(item)}
-            className={`mb-[-1px] h-10 shrink-0 border-b-2 px-4 text-sm ${tab === item ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
-          >
-            {item}
-          </button>
-        ))}
-      </div>
+      <Segmented label="Workspace sections" value={tab} onChange={setTab} items={tabs.map((t) => ({ value: t, label: t }))} />
 
       {tab === "General" && (
         <div className="grid gap-5 xl:grid-cols-[1.2fr_0.8fr]">
           <div className="space-y-5">
             <Panel className="p-4 sm:p-5">
-              <PanelTitle className="text-sm">Workspace details</PanelTitle>
+              <PanelTitle>Workspace details</PanelTitle>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <label className="text-xs font-medium">
+                <label className="text-[13px] font-medium">
                   Workspace name
                   <input
                     value={ws.name}
                     disabled={!canAdmin}
                     onChange={(event) => setWs({ ...ws, name: event.target.value })}
-                    className="mt-1.5 h-10 w-full rounded-lg border bg-background px-3 text-sm"
+                    className="mt-1.5 h-11 w-full rounded-xl border border-input bg-card px-3.5 text-sm"
                   />
                 </label>
-                <label className="text-xs font-medium">
+                <label className="text-[13px] font-medium">
                   Workspace URL
                   <input
                     value={`origin.app/${ws.slug}`}
@@ -250,23 +241,23 @@ function SettingsForm({
                     onChange={(event) =>
                       setWs({ ...ws, slug: event.target.value.replace(/^origin\.app\/?/, "").toLowerCase() })
                     }
-                    className="mt-1.5 h-10 w-full rounded-lg border bg-background px-3 text-sm"
+                    className="mt-1.5 h-11 w-full rounded-xl border border-input bg-card px-3.5 text-sm"
                   />
                 </label>
                 <label className="text-xs font-medium sm:col-span-2">
                   Workspace timezone
-                  <select
+                  <NativeSelect
                     value={ws.timezone}
                     disabled={!canAdmin}
                     onChange={(event) => setWs({ ...ws, timezone: event.target.value })}
-                    className="mt-1.5 h-10 w-full rounded-lg border bg-background px-3 text-sm"
+                    className="mt-1.5 w-full"
                   >
                     {timezones.map((tz) => (
                       <option key={tz} value={tz}>
                         {timezoneLabel(tz, tzAt)}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </label>
               </div>
               <p className="mt-3 text-xs text-muted-foreground">
@@ -276,7 +267,7 @@ function SettingsForm({
             <Panel className="p-4 sm:p-5">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <PanelTitle className="text-sm">The people behind the posts</PanelTitle>
+                  <PanelTitle>Members</PanelTitle>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {members.length} members · {Math.max(seatsLeft, 0)} seats available
                   </p>
@@ -291,24 +282,24 @@ function SettingsForm({
               </p>
             </Panel>
             <Panel className="p-4 sm:p-5">
-              <PanelTitle className="text-sm">Your profile</PanelTitle>
+              <PanelTitle>Your profile</PanelTitle>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <label className="text-xs font-medium">
+                <label className="text-[13px] font-medium">
                   Full name
                   <input
                     value={profile.name}
                     onChange={(e) => setProfile({ ...profile, name: e.target.value })}
-                    className="mt-1.5 h-10 w-full rounded-lg border bg-background px-3 text-sm"
+                    className="mt-1.5 h-11 w-full rounded-xl border border-input bg-card px-3.5 text-sm"
                   />
                 </label>
-                <label className="text-xs font-medium">
+                <label className="text-[13px] font-medium">
                   Email address
                   <input
                     type="email"
                     value={profile.email}
                     disabled={me.authProvider === "google"}
                     onChange={(e) => setProfile({ ...profile, email: e.target.value })}
-                    className="mt-1.5 h-10 w-full rounded-lg border bg-background px-3 text-sm disabled:opacity-70"
+                    className="mt-1.5 h-11 w-full rounded-xl border border-input bg-card px-3.5 text-sm disabled:opacity-70"
                   />
                   {me.authProvider === "google" && (
                     <span className="mt-1 block font-normal text-muted-foreground">Managed by your Google account.</span>
@@ -319,7 +310,7 @@ function SettingsForm({
           </div>
           <div className="space-y-5">
             <Panel className="p-4 sm:p-5">
-              <PanelTitle className="text-sm">Stay in the loop</PanelTitle>
+              <PanelTitle>Notifications</PanelTitle>
               <div className="mt-4 space-y-4">
                 {prefRows.map(([id, label, description]) => (
                   <label key={id} className="flex items-center justify-between gap-4">
@@ -327,38 +318,33 @@ function SettingsForm({
                       <span className="block text-sm font-medium">{label}</span>
                       <span className="text-xs text-muted-foreground">{description}</span>
                     </span>
-                    <input
-                      type="checkbox"
+                    <Switch
                       checked={notifications[id]}
-                      onChange={(event) => setNotifications((current) => ({ ...current, [id]: event.target.checked }))}
-                      className="size-4 accent-primary"
+                      onCheckedChange={(checked) => setNotifications((current) => ({ ...current, [id]: checked }))}
                     />
                   </label>
                 ))}
               </div>
-              <label className="mt-4 flex items-center gap-2 border-t pt-4 text-sm">
-                <input
-                  type="checkbox"
-                  checked={notifications.emailEnabled}
-                  onChange={(e) => setNotifications((c) => ({ ...c, emailEnabled: e.target.checked }))}
-                  className="size-4 accent-primary"
-                />
+              <label className="mt-4 flex items-center justify-between gap-4 border-t pt-4 text-sm font-medium">
                 Send notifications to my email, too
+                <Switch
+                  checked={notifications.emailEnabled}
+                  onCheckedChange={(checked) => setNotifications((c) => ({ ...c, emailEnabled: checked }))}
+                />
               </label>
             </Panel>
             <Panel className="p-4 sm:p-5">
-              <PanelTitle className="text-sm">A workspace that feels right</PanelTitle>
-              <p className="mt-3 text-xs text-muted-foreground">Appearance</p>
-              <div className="mt-2 grid grid-cols-3 gap-2">
+              <PanelTitle>Appearance</PanelTitle>
+              <div className="mt-4 grid grid-cols-3 gap-2">
                 {(["light", "dark", "system"] as const).map((appearance) => (
                   <button
                     key={appearance}
                     onClick={() => setTheme(appearance)}
                     aria-pressed={theme === appearance}
-                    className={`rounded-lg border p-3 text-xs capitalize ${theme === appearance ? "border-primary bg-primary-soft/50 text-primary" : "hover:bg-muted/40"}`}
+                    className={`rounded-2xl border p-3 text-[13px] capitalize ${theme === appearance ? "border-transparent bg-primary-soft font-semibold" : "hover:bg-muted/40"}`}
                   >
                     <span
-                      className={`mx-auto mb-2 block h-8 w-full rounded border ${appearance === "dark" ? "bg-[#1b1c20]" : "bg-white"}`}
+                      className={`mx-auto mb-2 block h-9 w-full rounded-lg border ${appearance === "dark" ? "bg-[#1b1c20]" : "bg-white"}`}
                     />
                     <span className="inline-flex items-center gap-1">
                       {appearance === theme && <Check className="size-3" aria-hidden />}
@@ -377,7 +363,7 @@ function SettingsForm({
         <Panel className="p-4 sm:p-5">
           <div className="flex items-center justify-between">
             <div>
-              <PanelTitle className="text-base">Workspace members</PanelTitle>
+              <PanelTitle>Workspace members</PanelTitle>
               <p className="mt-1 text-sm text-muted-foreground">Manage people who can create and publish content.</p>
             </div>
             <Button disabled={!canAdmin} onClick={() => setInviteOpen(true)}>
@@ -440,7 +426,7 @@ function PlanPanel({
     return (
       <Panel className="p-4 sm:p-5">
         <div className="flex items-center justify-between">
-          <PanelTitle className="text-sm">Workspace plan</PanelTitle>
+          <PanelTitle>Workspace plan</PanelTitle>
           <StatusPill tone="success">Active</StatusPill>
         </div>
         <p className="mt-3 text-sm font-medium">{workspace.plan.name}</p>
@@ -454,18 +440,18 @@ function PlanPanel({
   return (
     <Panel className="max-w-2xl p-5 sm:p-6">
       <div className="flex items-center gap-3">
-        <span className="flex size-10 items-center justify-center rounded-lg bg-primary-soft text-primary">
+        <span className="flex size-10 items-center justify-center rounded-xl bg-primary-soft">
           <Users className="size-5" aria-hidden />
         </span>
         <div>
-          <PanelTitle className="text-base">{workspace.plan.name} workspace</PanelTitle>
+          <PanelTitle>{workspace.plan.name} workspace</PanelTitle>
           <p className="text-sm text-muted-foreground">Your current plan and usage.</p>
         </div>
       </div>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-lg border p-4">
+        <div className="rounded-2xl border p-4">
           <p className="text-xs text-muted-foreground">Social account slots</p>
-          <p className="mt-2 text-xl font-semibold">
+          <p className="mt-2 text-2xl font-bold tracking-tight">
             {used ?? "–"} of {workspace.plan.accountSlots}
           </p>
           {workspace.plan.extraSocialAccounts > 0 && (
@@ -475,9 +461,9 @@ function PlanPanel({
             </p>
           )}
         </div>
-        <div className="rounded-lg border p-4">
+        <div className="rounded-2xl border p-4">
           <p className="text-xs text-muted-foreground">Team seats</p>
-          <p className="mt-2 text-xl font-semibold">
+          <p className="mt-2 text-2xl font-bold tracking-tight">
             {members ?? workspace.seatsUsed} of {workspace.plan.seats}
           </p>
         </div>
@@ -496,11 +482,11 @@ function SecurityPanel() {
   return (
     <Panel className="max-w-2xl p-5 sm:p-6">
       <div className="flex items-center gap-3">
-        <span className="flex size-10 items-center justify-center rounded-lg bg-success-soft text-success">
+        <span className="flex size-10 items-center justify-center rounded-xl bg-success-soft text-success">
           <Shield className="size-5" aria-hidden />
         </span>
         <div>
-          <PanelTitle className="text-base">Keep your workspace secure.</PanelTitle>
+          <PanelTitle>Keep your workspace secure.</PanelTitle>
           <p className="text-sm text-muted-foreground">Review account access and sign-in preferences.</p>
         </div>
       </div>
@@ -603,7 +589,7 @@ function InviteDialog({
             );
           }}
         >
-          <label className="block text-xs font-medium">
+          <label className="block text-[13px] font-medium">
             Email address
             <input
               type="email"
@@ -611,19 +597,19 @@ function InviteDialog({
               autoFocus
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1.5 h-10 w-full rounded-lg border bg-background px-3 text-sm"
+              className="mt-1.5 h-11 w-full rounded-xl border border-input bg-card px-3.5 text-sm"
             />
           </label>
-          <label className="block text-xs font-medium">
+          <label className="block text-[13px] font-medium">
             Role
-            <select
+            <NativeSelect
               value={role}
               onChange={(e) => setRole(e.target.value as "admin" | "editor")}
-              className="mt-1.5 h-10 w-full rounded-lg border bg-background px-3 text-sm"
+              className="mt-1.5 w-full"
             >
               <option value="editor">Editor — creates and schedules posts</option>
               <option value="admin">Admin — also manages accounts and members</option>
-            </select>
+            </NativeSelect>
           </label>
           {invite.isError && <p className="text-xs text-destructive">{errorMessage(invite.error)}</p>}
           <div className="flex justify-end gap-2">

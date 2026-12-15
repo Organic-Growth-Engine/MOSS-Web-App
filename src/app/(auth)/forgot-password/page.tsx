@@ -18,7 +18,7 @@ export default function ForgotPasswordPage() {
       title="Reset your password."
       description="Enter the email you sign in with and we'll send you a link."
       footer={
-        <Link href="/login" className="font-medium text-primary hover:underline">
+        <Link href="/login" className="font-semibold text-foreground underline-offset-4 hover:underline">
           Back to sign in
         </Link>
       }
@@ -45,7 +45,7 @@ export default function ForgotPasswordPage() {
             onChange={(e) => setEmail(e.target.value)}
             error={fieldError(reset.error, "email")}
           />
-          <Button type="submit" className="h-10 w-full" disabled={reset.isPending}>
+          <Button type="submit" className="w-full" disabled={reset.isPending}>
             {reset.isPending ? "Sending…" : "Send reset link"}
           </Button>
           <p className="text-xs text-muted-foreground">Signed up with Google? Reset your password with Google instead.</p>

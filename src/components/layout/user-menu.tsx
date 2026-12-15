@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useQueryClient } from "@tanstack/react-query"
-import { LogOut, Moon, Settings, Sun } from "lucide-react"
+import { ChevronDown, LogOut, Moon, Settings, Sun } from "lucide-react"
 import { useTheme } from "next-themes"
 
 import { useCurrentUser } from "@/lib/api/hooks/workspace-context"
@@ -34,12 +34,13 @@ export function UserMenu() {
     router.replace("/login")
   }
 
-  if (!currentUser) return <span aria-hidden className="size-8 rounded-full bg-muted" />
+  if (!currentUser) return <span aria-hidden className="size-9 rounded-full bg-muted" />
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="rounded-full" aria-label={`Account menu for ${currentUser.name}`}>
-        <InitialsAvatar initials={currentUser.initials} size="sm" />
+      <DropdownMenuTrigger className="flex items-center gap-3 rounded-full" aria-label={`Account menu for ${currentUser.name}`}>
+        <InitialsAvatar initials={currentUser.initials} size="sm" tone="solid" />
+        <ChevronDown className="hidden size-5 lg:block" strokeWidth={1.75} aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-56">
         <DropdownMenuGroup>

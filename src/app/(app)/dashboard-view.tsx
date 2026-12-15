@@ -109,10 +109,10 @@ export function DashboardView() {
   return (
     <div className="space-y-6 sm:space-y-7">
       <PageHeader
-        title={`A good day to grow${me ? `, ${me.name.split(" ")[0]}` : ""}.`}
+        title={me ? `Welcome back, ${me.name.split(" ")[0]}` : "Home"}
         description={
           workspace
-            ? `Here’s what’s happening across ${workspace.name}. · ${formatInTz(today, tz, { weekday: "long", month: "long", day: "numeric" })}`
+            ? `Here’s what’s happening at ${workspace.name}. · ${formatInTz(today, tz, { weekday: "long", month: "long", day: "numeric" })}`
             : " "
         }
         actions={
@@ -149,15 +149,15 @@ export function DashboardView() {
             }}
           />
         ) : !metrics ? (
-          [0, 1, 2, 3].map((i) => <LoadingBlock key={i} className="h-[110px] sm:h-[122px]" />)
+          [0, 1, 2, 3].map((i) => <LoadingBlock key={i} className="h-[126px] sm:h-[138px]" />)
         ) : (
           metrics.map((metric) => {
             const down = metric.kpi ? metric.kpi.change < 0 : false;
             const Arrow = down ? ArrowDownRight : ArrowUpRight;
             return (
               <Panel key={metric.label} className="p-4 sm:p-5">
-                <p className="text-xs text-muted-foreground">{metric.label}</p>
-                <p className="mt-2 text-2xl font-semibold tabular-nums sm:text-[28px]">{metric.value}</p>
+                <p className="text-sm text-muted-foreground">{metric.label}</p>
+                <p className="mt-2 text-[26px] leading-tight font-bold tracking-tight tabular-nums sm:text-[32px]">{metric.value}</p>
                 <p className={`mt-2 flex items-center gap-1 text-xs ${down ? "text-destructive" : "text-success"}`}>
                   <Arrow className="size-3.5" aria-hidden /> {metric.kpi ? changeText(metric.kpi) : metric.delta}
                   <span className="text-muted-foreground">{metric.description}</span>
@@ -172,7 +172,7 @@ export function DashboardView() {
         <Panel className="min-w-0 p-4 sm:p-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <PanelTitle className="text-base">Your audience is finding you</PanelTitle>
+              <PanelTitle>Your audience is finding you</PanelTitle>
               <p className="mt-1 text-xs text-muted-foreground">
                 Impressions across all platforms · {formatRange(range.from, range.to).replace(/, \d{4}$/, "")}
               </p>
@@ -200,11 +200,11 @@ export function DashboardView() {
                   title={`${formatShortDate(`${date}T12:00:00Z`, "UTC")}: ${current.toLocaleString()} impressions`}
                 >
                   <span
-                    className="hidden w-1/2 rounded-t-sm bg-primary/20 sm:block"
+                    className="hidden w-1/2 rounded-t-sm bg-brand-soft sm:block"
                     style={{ height: `${(previous / max) * 100}%` }}
                   />
                   <span
-                    className="w-2/3 rounded-t-sm bg-primary sm:w-1/2"
+                    className="w-2/3 rounded-t-sm bg-brand sm:w-1/2"
                     style={{ height: `${(current / max) * 100}%` }}
                   />
                 </div>
@@ -223,8 +223,8 @@ export function DashboardView() {
 
         <Panel className="p-4 sm:p-5">
           <div className="flex items-center justify-between">
-            <PanelTitle className="text-base">Up next</PanelTitle>
-            <Link href="/calendar" className="text-xs font-medium text-primary hover:underline">
+            <PanelTitle>Up next</PanelTitle>
+            <Link href="/calendar" className="text-xs font-semibold text-foreground underline-offset-4 hover:underline">
               View calendar <ArrowRight className="inline size-3.5" aria-hidden />
             </Link>
           </div>
@@ -242,9 +242,9 @@ export function DashboardView() {
               const day = formatInTz(at, tz, { day: "numeric" });
               return i === 0 ? (
                 <Link key={post.id} href={`/posts/${post.id}`} className="mt-5 flex gap-3 border-b pb-5">
-                  <div className="flex size-14 shrink-0 flex-col items-center justify-center rounded-lg bg-primary-soft text-primary">
+                  <div className="flex size-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-primary-soft">
                     <span className="text-[10px] font-medium uppercase">{month}</span>
-                    <span className="text-xl font-semibold">{day}</span>
+                    <span className="text-xl font-bold">{day}</span>
                   </div>
                   <div className="min-w-0 flex-1">
                     <StatusPill tone="primary" dot>
@@ -282,7 +282,7 @@ export function DashboardView() {
 
       <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
         <Panel className="p-4 sm:p-5">
-          <PanelTitle className="text-base">Recent publishing activity</PanelTitle>
+          <PanelTitle>Recent publishing activity</PanelTitle>
           {activity.isError ? (
             <ErrorState className="mt-3" error={activity.error} onRetry={() => activity.refetch()} />
           ) : activity.isPending ? (
@@ -300,8 +300,8 @@ export function DashboardView() {
 
         <Panel className="p-4 sm:p-5">
           <div className="flex items-center justify-between">
-            <PanelTitle className="text-base">Account health</PanelTitle>
-            <Link href="/accounts" className="text-xs font-medium text-primary">
+            <PanelTitle>Account health</PanelTitle>
+            <Link href="/accounts" className="text-[13px] font-semibold underline-offset-4 hover:underline">
               Manage
             </Link>
           </div>
@@ -329,6 +329,9 @@ export function DashboardView() {
           )}
         </Panel>
       </div>
+      {apiConfig.gatewayMode && (
+        <p className="text-center text-xs text-muted-foreground">Audience, impressions and engagement are sample data</p>
+      )}
       {apiConfig.useMock.content && (
         <p className="text-center text-xs text-muted-foreground">Illustrative workspace data · {todayKey}</p>
       )}
@@ -363,7 +366,7 @@ function ActivityRow({ post, tz, today }: { post: Post; tz: string; today: Date 
           {failed.length === 1 ? "needs" : "need"} a retry
         </p>
       </div>
-      <Link href={`/posts/${post.id}`} className="text-xs font-medium text-primary">
+      <Link href={`/posts/${post.id}`} className="text-[13px] font-semibold underline-offset-4 hover:underline">
         Review
       </Link>
     </div>

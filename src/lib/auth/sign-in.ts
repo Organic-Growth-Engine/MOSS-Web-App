@@ -1,6 +1,8 @@
 "use client"
 
 /** Browser side of Google sign-in: OAuth 2.0 Authorization Code + PKCE via identity-service. */
+import { apiConfig } from "@/lib/api/config"
+import { refreshSession } from "@/lib/api/http"
 import { identityService } from "@/lib/api/services/identity-service"
 import { session } from "@/lib/api/session"
 import type { TokenResponse } from "@/lib/api/types"
@@ -61,6 +63,7 @@ export function signedIn(token: TokenResponse) {
 /** Restores an existing session without redirecting (public pages like /invite). */
 export async function trySession() {
   if (session.token) return true
+  if (!apiConfig.useMock.identity) return refreshSession()
   try {
     session.set(await identityService.exchangeToken({ grantType: "refresh_token" }))
     return true

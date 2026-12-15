@@ -1,14 +1,15 @@
 import { cn } from "@/lib/utils"
 
-export type Tone = "neutral" | "primary" | "success" | "warning" | "danger" | "info"
+export type Tone = "neutral" | "primary" | "success" | "warning" | "danger" | "info" | "violet"
 
 export const toneClasses: Record<Tone, string> = {
   neutral: "bg-muted text-muted-foreground",
-  primary: "bg-primary-soft text-primary",
+  primary: "bg-brand-soft/60 text-accent-foreground",
   success: "bg-success-soft text-success",
   warning: "bg-warning-soft text-warning",
   danger: "bg-destructive-soft text-destructive",
   info: "bg-info-soft text-info",
+  violet: "bg-violet-soft text-violet",
 }
 
 /**
@@ -29,7 +30,7 @@ export function StatusPill({
   return (
     <span
       className={cn(
-        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium whitespace-nowrap",
+        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium whitespace-nowrap",
         toneClasses[tone],
         className
       )}

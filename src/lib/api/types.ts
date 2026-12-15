@@ -58,7 +58,7 @@ export type TokenRequest = AuthorizationCodeGrant | RefreshTokenGrant
 export type TokenResponse = { accessToken: string; tokenType: "Bearer"; expiresIn: number }
 
 export type PasswordLoginRequest = { email: string; password: string }
-export type SignUpRequest = { name: string; email: string; password: string; workspaceName: string }
+export type SignUpRequest = { name: string; email: string; password: string; workspaceName: string; timezone?: string }
 export type PasswordResetRequest = { email: string }
 export type PasswordResetConfirmRequest = { token: string; password: string }
 
@@ -278,6 +278,8 @@ export type PublishingStats = {
 }
 export type HashtagSuggestionRequest = { caption: string; platforms?: Platform[] }
 export type HashtagSuggestions = { hashtags: string[] }
+export type PostMetadataRequest = { caption: string; title?: string; platforms: Platform[] }
+export type PostMetadata = { platform: Platform; caption: string; title: string }
 
 export type CalendarEntry = {
   postId: string

@@ -27,7 +27,7 @@ export function AuthCard({
       <Logo href={null} />
       <Panel className="w-full max-w-md space-y-6">
         <div className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          <h1 className="text-[28px] leading-tight font-bold tracking-tight">{title}</h1>
           {description && <p className="text-sm text-muted-foreground">{description}</p>}
         </div>
         {children}
@@ -44,12 +44,12 @@ export function Field({
   ...props
 }: React.InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string; hint?: string }) {
   return (
-    <label className="block text-xs font-medium">
+    <label className="block text-[13px] font-medium">
       {label}
       <input
         {...props}
         aria-invalid={Boolean(error)}
-        className="mt-1.5 h-10 w-full rounded-lg border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-destructive"
+        className="mt-1.5 h-11 w-full rounded-xl border border-input bg-card px-3.5 text-sm aria-invalid:border-destructive"
       />
       {error ? (
         <span className="mt-1 block font-normal text-destructive">{error}</span>
@@ -81,7 +81,7 @@ export function GoogleButton({ next, label = "Continue with Google" }: { next: s
     <Button
       type="button"
       variant="outline"
-      className="h-10 w-full"
+      className="w-full"
       disabled={busy}
       onClick={async () => {
         setBusy(true)

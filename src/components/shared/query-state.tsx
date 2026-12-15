@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 /** Placeholder lines/blocks while data loads; sized by the caller to match the real content. */
 export function LoadingBlock({ className, lines = 0 }: { className?: string; lines?: number }) {
-  if (!lines) return <Skeleton aria-hidden className={cn("h-24 w-full rounded-xl", className)} />
+  if (!lines) return <Skeleton aria-hidden className={cn("h-24 w-full rounded-[20px]", className)} />
   return (
     <div aria-hidden className={cn("space-y-2", className)}>
       {Array.from({ length: lines }, (_, i) => (
@@ -61,7 +61,7 @@ const noticeTone = {
 export function Notice({ tone = "info", children }: { tone?: keyof typeof noticeTone; children: React.ReactNode }) {
   if (!children) return null
   return (
-    <div role="status" className={cn("rounded-lg border px-4 py-3 text-sm", noticeTone[tone])}>
+    <div role="status" className={cn("rounded-2xl border px-4 py-3 text-sm", noticeTone[tone])}>
       {children}
     </div>
   )

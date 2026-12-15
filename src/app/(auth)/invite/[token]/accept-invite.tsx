@@ -75,7 +75,7 @@ export function AcceptInvite({ params }: { params: Promise<{ token: string }> })
           <p className="text-sm text-muted-foreground">
             You&apos;re signed in as <span className="font-medium text-foreground">{me.data.email}</span>.
           </p>
-          <Button className="h-10 w-full" disabled={accept.isPending} onClick={() => accept.mutate(undefined)}>
+          <Button className="w-full" disabled={accept.isPending} onClick={() => accept.mutate(undefined)}>
             {accept.isPending ? "Joining…" : `Join ${inv.workspaceName}`}
           </Button>
           <button
@@ -126,7 +126,7 @@ export function AcceptInvite({ params }: { params: Promise<{ token: string }> })
               hint="At least 10 characters."
               error={fieldError(accept.error, "password")}
             />
-            <Button type="submit" className="h-10 w-full" disabled={accept.isPending}>
+            <Button type="submit" className="w-full" disabled={accept.isPending}>
               {accept.isPending ? "Joining…" : "Create account and join"}
             </Button>
           </form>

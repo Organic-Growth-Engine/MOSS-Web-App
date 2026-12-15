@@ -1,3 +1,4 @@
+import { apiConfig } from "@/lib/api/config"
 import { workspaceFor } from "@/lib/api/mocks/db"
 import { subscribe } from "@/lib/api/mocks/events"
 import { notificationPreferences } from "@/lib/api/mocks/fixtures"
@@ -7,7 +8,10 @@ import type { NotificationService } from "@/lib/api/services/notification-servic
 export const notificationMock: NotificationService = {
   async listNotifications(id, { unread, page, pageSize } = {}) {
     const { data } = await workspaceFor(id)
-    const sorted = [...data.notifications].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    const sorted = [...data.notifications]
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      // Sample notifications point at sample posts, which don't exist next to real content.
+      .map((n) => (!apiConfig.useMock.content && !apiConfig.gatewayMode && n.href.startsWith("/posts/") ? { ...n, href: "/posts" } : n))
     const items = unread ? sorted.filter((n) => !n.readAt) : sorted
     const result = paginate(items, page, pageSize)
     return respond({ ...result, meta: { ...result.meta, unreadCount: sorted.filter((n) => !n.readAt).length } })

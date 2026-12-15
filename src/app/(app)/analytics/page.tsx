@@ -15,6 +15,7 @@ import { ExportMenu } from "@/components/shared/export-menu";
 import { Panel, PanelTitle } from "@/components/shared/panel";
 import { PlatformTile } from "@/components/shared/platform-icon";
 import { ErrorState, LoadingBlock } from "@/components/shared/query-state";
+import { NativeSelect } from "@/components/ui/native-select";
 
 type RangeId = "month" | "7d" | "30d";
 
@@ -58,8 +59,8 @@ export default function AnalyticsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Understand what resonates."
-        description="Small signals. Clearer decisions. A little more growth."
+        title="Analytics"
+        description="See what resonates across every platform."
         actions={
           <ExportMenu
             label="Export report"
@@ -70,23 +71,22 @@ export default function AnalyticsPage() {
         }
       />
       <div className="flex flex-wrap items-center gap-3">
-        <select
+        <NativeSelect
           aria-label="Analytics date range"
           value={rangeId}
           onChange={(event) => setRangeId(event.target.value as RangeId)}
-          className="h-10 rounded-lg border bg-card px-3 text-sm"
         >
           {(Object.keys(ranges) as RangeId[]).map((id) => (
             <option key={id} value={id}>
               {ranges[id].label}
             </option>
           ))}
-        </select>
-        <select
+        </NativeSelect>
+        <NativeSelect
           aria-label="Filter by platform"
           value={platform}
           onChange={(event) => setPlatform(event.target.value as Platform | "")}
-          className="h-10 min-w-40 rounded-lg border bg-card px-3 text-sm"
+          className="min-w-40"
         >
           <option value="">All platforms</option>
           {rows.map((item) => (
@@ -94,7 +94,7 @@ export default function AnalyticsPage() {
               {platformName(item.platform)}
             </option>
           ))}
-        </select>
+        </NativeSelect>
         {o && (
           <span className="text-xs text-muted-foreground">
             Compared with {formatRange(o.comparisonRange.from, o.comparisonRange.to)} · Updated{" "}
@@ -107,15 +107,15 @@ export default function AnalyticsPage() {
         {overview.isError ? (
           <ErrorState className="col-span-2 xl:col-span-4" error={overview.error} onRetry={() => overview.refetch()} />
         ) : !kpis ? (
-          [0, 1, 2, 3].map((i) => <LoadingBlock key={i} className="h-[108px]" />)
+          [0, 1, 2, 3].map((i) => <LoadingBlock key={i} className="h-[126px]" />)
         ) : (
           kpis.map((item) => {
             const down = item.kpi.change < 0;
             const Arrow = down ? ArrowDownRight : ArrowUpRight;
             return (
               <Panel key={item.label} className="p-4 sm:p-5">
-                <p className="text-xs text-muted-foreground">{item.label}</p>
-                <p className="mt-2 text-2xl font-semibold tabular-nums">{item.value}</p>
+                <p className="text-sm text-muted-foreground">{item.label}</p>
+                <p className="mt-2 text-[26px] leading-tight font-bold tracking-tight tabular-nums sm:text-[32px]">{item.value}</p>
                 <p className={`mt-2 flex items-center gap-1 text-xs ${down ? "text-destructive" : "text-success"}`}>
                   <Arrow className="size-3.5" aria-hidden />
                   {delta(item.kpi)}
@@ -130,16 +130,16 @@ export default function AnalyticsPage() {
         <Panel className="min-w-0 p-4 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <PanelTitle className="text-base">A steady season of growth</PanelTitle>
+              <PanelTitle>Impressions over time</PanelTitle>
               <p className="mt-1 text-xs text-muted-foreground">Daily impressions · {range.label}</p>
             </div>
             <div className="flex items-center gap-4 text-xs text-muted-foreground">
               <span className="flex items-center gap-1.5">
-                <i className="size-2 rounded-full bg-primary" />
+                <i className="size-2 rounded-full bg-brand" />
                 Current period
               </span>
               <span className="flex items-center gap-1.5">
-                <i className="size-2 rounded-full bg-primary/20" />
+                <i className="size-2 rounded-full bg-brand-soft" />
                 Previous period
               </span>
             </div>
@@ -160,11 +160,11 @@ export default function AnalyticsPage() {
                   title={`${new Date(`${item.date}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", day: "numeric" })}: ${item.current.toLocaleString()} impressions`}
                 >
                   <span
-                    className="hidden w-1/2 rounded-t-sm bg-primary/20 sm:block"
+                    className="hidden w-1/2 rounded-t-sm bg-brand-soft sm:block"
                     style={{ height: `${(item.previous / peak) * 100}%` }}
                   />
                   <span
-                    className="w-2/3 rounded-t-sm bg-primary sm:w-1/2"
+                    className="w-2/3 rounded-t-sm bg-brand sm:w-1/2"
                     style={{ height: `${(item.current / peak) * 100}%` }}
                   />
                 </div>
@@ -180,7 +180,7 @@ export default function AnalyticsPage() {
         </Panel>
 
         <Panel className="p-4 sm:p-5">
-          <PanelTitle className="text-base">Engagement by platform</PanelTitle>
+          <PanelTitle>Engagement by platform</PanelTitle>
           {platforms.isError ? (
             <ErrorState className="mt-5" error={platforms.error} onRetry={() => platforms.refetch()} />
           ) : platforms.isPending ? (
@@ -198,7 +198,7 @@ export default function AnalyticsPage() {
                   </div>
                   <div className="h-1.5 rounded-full bg-muted">
                     <div
-                      className="h-full rounded-full bg-primary"
+                      className="h-full rounded-full bg-brand"
                       style={{ width: `${(item.engagements / maxEngagements) * 100}%` }}
                     />
                   </div>
@@ -209,13 +209,13 @@ export default function AnalyticsPage() {
         </Panel>
       </div>
 
-      <Panel className="overflow-hidden p-0">
+      <Panel className="overflow-hidden p-0 sm:p-0">
         <div className="p-4 sm:p-5">
-          <PanelTitle className="text-base">The bigger picture, platform by platform</PanelTitle>
+          <PanelTitle>Platform by platform</PanelTitle>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[650px] text-left text-sm">
-            <thead className="border-y bg-muted/30 text-[10px] tracking-wide text-muted-foreground uppercase">
+            <thead className="border-y bg-muted/40 text-[13px] text-muted-foreground">
               <tr>
                 <th className="px-5 py-3 font-medium">Platform</th>
                 <th className="px-4 py-3 font-medium">Impressions</th>

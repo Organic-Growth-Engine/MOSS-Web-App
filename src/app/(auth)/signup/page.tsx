@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 
 import { identityService } from "@/lib/api/services/identity-service";
+import { useAuthProviders } from "@/lib/api/hooks/queries";
 import { signedIn } from "@/lib/auth/sign-in";
 import { AuthCard, Field, FormError, GoogleButton, OrDivider, fieldError } from "@/components/auth/auth-card";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ import { Button } from "@/components/ui/button";
 export default function SignUpPage() {
   const router = useRouter();
   const [form, setForm] = useState({ name: "", email: "", password: "", workspaceName: "" });
+  const hasGoogle = useAuthProviders().data?.data.some((p) => p.id === "google");
   const signUp = useMutation({
     mutationFn: identityService.signUp,
     onSuccess: (token) => {
@@ -30,19 +32,23 @@ export default function SignUpPage() {
       footer={
         <>
           Already have an account?{" "}
-          <Link href="/login" className="font-medium text-primary hover:underline">
+          <Link href="/login" className="font-semibold text-foreground underline-offset-4 hover:underline">
             Sign in
           </Link>
         </>
       }
     >
-      <GoogleButton next="/" label="Sign up with Google" />
-      <OrDivider />
+      {hasGoogle && (
+        <>
+          <GoogleButton next="/" label="Sign up with Google" />
+          <OrDivider />
+        </>
+      )}
       <form
         className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
-          signUp.mutate(form);
+          signUp.mutate({ ...form, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone });
         }}
       >
         <FormError title="We couldn't create your account" error={signUp.error} />
@@ -67,7 +73,7 @@ export default function SignUpPage() {
           onChange={set("workspaceName")}
           error={fieldError(signUp.error, "workspaceName")}
         />
-        <Button type="submit" className="h-10 w-full" disabled={signUp.isPending}>
+        <Button type="submit" className="w-full" disabled={signUp.isPending}>
           {signUp.isPending ? "Creating your account…" : "Create account"}
         </Button>
       </form>

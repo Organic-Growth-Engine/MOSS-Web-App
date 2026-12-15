@@ -867,6 +867,37 @@ paths:
         "422": { $ref: "#/components/responses/ValidationFailed" }
         "500": { $ref: "#/components/responses/InternalError" }
 
+  /workspaces/{workspaceId}/posts/metadata:
+    parameters:
+      - $ref: "#/components/parameters/WorkspaceId"
+    post:
+      tags: [Content]
+      operationId: generatePostMetadata
+      summary: AI-written caption per platform
+      description: Compose → AI Assist → Write a caption for each platform. Can take minutes on a local model. Role editor.
+      x-required-role: editor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PostMetadataRequest" }
+      responses:
+        "200":
+          description: One entry per requested platform. Captions include their hashtags.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/PostMetadata" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
   /workspaces/{workspaceId}/posts/{postId}:
     parameters:
       - $ref: "#/components/parameters/WorkspaceId"
@@ -1782,6 +1813,7 @@ components:
         email: { type: string, format: email, examples: [maya@studionorth.co] }
         password: { type: string, format: password, minLength: 10 }
         workspaceName: { type: string, minLength: 1, maxLength: 80, examples: [Studio North] }
+        timezone: { type: string, description: IANA time zone for the new workspace., examples: [America/Los_Angeles] }
     PasswordResetRequest:
       type: object
       required: [email]
@@ -2160,6 +2192,22 @@ components:
           type: array
           items: { type: string, pattern: "^#\\S+$" }
           examples: [["#StudioNorth", "#RoomToGrow"]]
+    PostMetadataRequest:
+      type: object
+      required: [caption, platforms]
+      properties:
+        caption: { type: string, minLength: 1 }
+        title: { type: string }
+        platforms:
+          type: array
+          items: { $ref: "#/components/schemas/Platform" }
+    PostMetadata:
+      type: object
+      required: [platform, caption, title]
+      properties:
+        platform: { $ref: "#/components/schemas/Platform" }
+        caption: { type: string }
+        title: { type: string }
     CalendarEntry:
       type: object
       required: [postId, title, publishAt, status, platforms, mediaType]

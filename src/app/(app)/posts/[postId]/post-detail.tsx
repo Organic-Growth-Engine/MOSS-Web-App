@@ -3,9 +3,10 @@
 import { use } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ExternalLink, Film, Image as ImageIcon, PenLine, RotateCw } from "lucide-react";
+import { ArrowLeft, ExternalLink, PenLine, RotateCw } from "lucide-react";
 import { toast } from "sonner";
 
+import { apiConfig } from "@/lib/api/config";
 import { errorMessage, isApiError } from "@/lib/api/errors";
 import {
   aspectLabel,
@@ -25,6 +26,7 @@ import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/layout/page-header";
 import { PostActions, isEditable } from "@/components/posts/post-actions";
 import { statusTone } from "@/components/posts/post-status";
+import { MediaThumb } from "@/components/shared/media-thumb";
 import { Panel, PanelTitle } from "@/components/shared/panel";
 import { PlatformTile } from "@/components/shared/platform-icon";
 import { ErrorState, LoadingBlock } from "@/components/shared/query-state";
@@ -116,33 +118,30 @@ export function PostDetail({ params }: { params: Promise<{ postId: string }> }) 
       <div className="grid items-start gap-5 xl:grid-cols-[1.2fr_1fr]">
         <div className="space-y-5">
           <Panel className="p-4 sm:p-5">
-            <PanelTitle className="text-sm">Caption</PanelTitle>
+            <PanelTitle>Caption</PanelTitle>
             <p className="mt-3 text-sm leading-relaxed whitespace-pre-wrap">
               {p.caption || <span className="text-muted-foreground">No caption yet.</span>}
             </p>
             {p.link && (
-              <a href={p.link} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+              <a href={p.link} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-foreground underline-offset-4 hover:underline">
                 {p.link} <ExternalLink className="size-3" aria-hidden />
               </a>
             )}
           </Panel>
           <Panel className="p-4 sm:p-5">
-            <PanelTitle className="text-sm">Media</PanelTitle>
+            <PanelTitle>Media</PanelTitle>
             {p.media.length === 0 ? (
               <p className="mt-3 text-sm text-muted-foreground">No media attached.</p>
             ) : (
               <ul className="mt-3 space-y-3">
                 {p.media.map((m) => {
-                  const Icon = m.kind === "video" ? Film : ImageIcon;
                   return (
-                    <li key={m.id} className="flex items-center gap-3 rounded-lg border p-3">
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted">
-                        <Icon className="size-5" aria-hidden />
-                      </span>
+                    <li key={m.id} className="flex items-center gap-3 rounded-2xl border p-2.5">
+                      <MediaThumb asset={m} className="h-16 w-20 shrink-0" showDuration={false} iconClassName="size-6" />
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium">{m.name}</p>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          {[mediaFormatLabel(m.format), formatBytes(m.sizeBytes), formatDuration(m.durationSeconds), `${m.width} × ${m.height}`, aspectLabel(m.width, m.height)]
+                          {[mediaFormatLabel(m.format), m.sizeBytes > 0 && formatBytes(m.sizeBytes), formatDuration(m.durationSeconds), `${m.width} × ${m.height}`, aspectLabel(m.width, m.height)]
                             .filter(Boolean)
                             .join(" · ")}
                         </p>
@@ -154,7 +153,7 @@ export function PostDetail({ params }: { params: Promise<{ postId: string }> }) 
             )}
           </Panel>
           <Panel className="p-4 sm:p-5">
-            <PanelTitle className="text-sm">Details</PanelTitle>
+            <PanelTitle>Details</PanelTitle>
             <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
               <dt className="text-muted-foreground">Created by</dt>
               <dd>{p.createdBy.name}</dd>
@@ -168,7 +167,7 @@ export function PostDetail({ params }: { params: Promise<{ postId: string }> }) 
 
         <Panel className="p-4 sm:p-5">
           <div className="flex items-center justify-between">
-            <PanelTitle className="text-sm">Destinations</PanelTitle>
+            <PanelTitle>Destinations</PanelTitle>
             <span className="text-xs text-muted-foreground">
               {p.destinations.filter((d) => d.status === "published").length} of {p.destinations.length} published
             </span>
@@ -191,7 +190,9 @@ export function PostDetail({ params }: { params: Promise<{ postId: string }> }) 
 function DestinationRow({ postId, destination: d, tz }: { postId: string; destination: Destination; tz: string }) {
   const retry = useRetryDestination();
   const account = useSocialAccounts().data?.data.find((a) => a.id === d.accountId);
-  const needsReconnect = account && (account.status === "expired" || account.status === "not_connected");
+  // Without the post's own address, the account's page is the closest place to see it.
+  const viewUrl = d.externalUrl ?? (d.status === "published" ? apiConfig.profileUrl[d.platform] : undefined);
+  const needsReconnect = !apiConfig.gatewayMode && account && (account.status === "expired" || account.status === "not_connected");
   return (
     <li className="py-3">
       <div className="flex items-center gap-3">
@@ -205,12 +206,23 @@ function DestinationRow({ postId, destination: d, tz }: { postId: string; destin
             {d.publishedAt && ` · ${formatInTz(d.publishedAt, tz, { hour: "numeric", minute: "2-digit", second: "2-digit" })}`}
           </p>
         </div>
+        {viewUrl && (
+          <a
+            href={viewUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 text-xs font-semibold underline-offset-4 hover:underline"
+          >
+            {d.externalUrl ? "View" : "View account"} <ExternalLink className="size-3" aria-hidden />
+            <span className="sr-only">on {platformName(d.platform)}</span>
+          </a>
+        )}
         <StatusPill tone={destinationTone[d.status]} dot>
           {destinationLabel[d.status]}
         </StatusPill>
       </div>
       {d.error && (
-        <div className="mt-3 ml-10 rounded-lg bg-destructive-soft px-3 py-2 text-xs text-destructive">
+        <div className="mt-3 ml-10 rounded-xl bg-destructive-soft px-3 py-2 text-xs text-destructive">
           <p className="font-semibold">{d.error.title}</p>
           <p className="mt-0.5 opacity-90">{d.error.detail}</p>
           <div className="mt-2 flex flex-wrap gap-2">

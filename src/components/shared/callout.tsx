@@ -5,11 +5,12 @@ import type { Tone } from "@/components/shared/status-pill"
 
 const styles: Record<Tone, string> = {
   neutral: "bg-muted text-foreground",
-  primary: "bg-primary-soft text-primary",
+  primary: "bg-primary-soft text-accent-foreground",
   success: "bg-success-soft text-success",
   warning: "bg-warning-soft text-warning",
   danger: "bg-destructive-soft text-destructive",
   info: "bg-info-soft text-info",
+  violet: "bg-violet-soft text-violet",
 }
 
 const defaultIcons: Record<Tone, LucideIcon> = {
@@ -19,6 +20,7 @@ const defaultIcons: Record<Tone, LucideIcon> = {
   warning: CircleAlert,
   danger: CircleAlert,
   info: Info,
+  violet: Info,
 }
 
 /**
@@ -47,7 +49,7 @@ export function Callout({
     <div
       role={role}
       className={cn(
-        "flex flex-col gap-3 rounded-xl px-4 py-4 sm:flex-row sm:items-center sm:gap-4 sm:px-5",
+        "flex flex-col gap-3 rounded-2xl px-4 py-4 sm:flex-row sm:items-center sm:gap-4 sm:px-5",
         styles[tone],
         className
       )}

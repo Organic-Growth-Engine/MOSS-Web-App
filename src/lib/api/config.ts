@@ -5,6 +5,8 @@
  * out below — don't refactor this into a dynamic `process.env[name]` lookup.
  */
 
+import type { Platform } from "@/lib/api/types"
+
 export type ServiceName =
   | "identity"
   | "workspace"
@@ -25,6 +27,12 @@ function trimSlash(url: string) {
   return url.replace(/\/+$/, "")
 }
 
+/** Publish, write captions and list accounts through End-Services' posting gateway (src/lib/api/gateway.ts). */
+const gatewayMode = flag(process.env.NEXT_PUBLIC_USE_GATEWAY, false)
+
+/** Only web addresses, so a typo can't become a broken or unsafe link. */
+const webUrl = (value: string | undefined) => (value?.trim().startsWith("https://") ? value.trim() : undefined)
+
 const gateway = trimSlash(process.env.NEXT_PUBLIC_API_BASE_URL || "/api/v1")
 
 export const apiConfig = {
@@ -39,16 +47,30 @@ export const apiConfig = {
    */
   demoNow: process.env.NEXT_PUBLIC_DEMO_NOW || undefined,
 
+  gatewayMode,
+  /** Gateway mode: X bills posts that contain a link at a higher rate, so they're refused unless this is on. */
+  xAllowLinks: flag(process.env.NEXT_PUBLIC_X_ALLOW_LINKS, false),
+
+  /** Gateway mode: each account's public page. The gateway doesn't know them, so they come from env. */
+  profileUrl: {
+    instagram: gatewayMode ? webUrl(process.env.NEXT_PUBLIC_INSTAGRAM_URL) : undefined,
+    facebook: gatewayMode ? webUrl(process.env.NEXT_PUBLIC_FACEBOOK_URL) : undefined,
+    x: gatewayMode ? webUrl(process.env.NEXT_PUBLIC_X_URL) : undefined,
+  } as Partial<Record<Platform, string>>,
+
   useMock: {
     identity: flag(process.env.NEXT_PUBLIC_USE_MOCK_IDENTITY),
     workspace: flag(process.env.NEXT_PUBLIC_USE_MOCK_WORKSPACE),
-    accounts: flag(process.env.NEXT_PUBLIC_USE_MOCK_ACCOUNTS),
-    content: flag(process.env.NEXT_PUBLIC_USE_MOCK_CONTENT),
+    accounts: !gatewayMode && flag(process.env.NEXT_PUBLIC_USE_MOCK_ACCOUNTS),
+    content: !gatewayMode && flag(process.env.NEXT_PUBLIC_USE_MOCK_CONTENT),
     media: flag(process.env.NEXT_PUBLIC_USE_MOCK_MEDIA),
     analytics: flag(process.env.NEXT_PUBLIC_USE_MOCK_ANALYTICS),
     notifications: flag(process.env.NEXT_PUBLIC_USE_MOCK_NOTIFICATIONS),
     search: flag(process.env.NEXT_PUBLIC_USE_MOCK_SEARCH),
   } satisfies Record<ServiceName, boolean>,
+
+  /** Neither the real backend nor the gateway can schedule posts yet; delete this flag once they can. */
+  canSchedule: !gatewayMode && flag(process.env.NEXT_PUBLIC_USE_MOCK_CONTENT),
 
   /** Optional per-service base URL, for talking to a service directly instead of via the gateway. */
   serviceUrl: {

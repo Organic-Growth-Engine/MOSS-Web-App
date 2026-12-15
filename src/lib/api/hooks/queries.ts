@@ -15,6 +15,7 @@ import {
 } from "@tanstack/react-query"
 
 import { meKey, useWorkspaceId } from "@/lib/api/hooks/workspace-context"
+import { addMediaFromLink } from "@/lib/api/gateway-mode/link-media"
 import { accountsService } from "@/lib/api/services/accounts-service"
 import { analyticsService } from "@/lib/api/services/analytics-service"
 import { contentService } from "@/lib/api/services/content-service"
@@ -196,6 +197,7 @@ export const useRetryDestination = () =>
   useWsMutation((id, v: { postId: string; destinationId: string }) =>
     contentService.retryDestination(id, v.postId, v.destinationId), ["content", "notifications"])
 export const useSuggestHashtags = () => useWsMutation(contentService.suggestHashtags, [])
+export const useGenerateMetadata = () => useWsMutation(contentService.generateMetadata, [])
 
 // ── Media ───────────────────────────────────────────────────────────────
 
@@ -225,6 +227,8 @@ export const useUpdateMedia = () =>
 export const useDeleteMedia = () => useWsMutation(mediaService.deleteMedia, ["media"])
 export const useUploadMedia = () =>
   useWsMutation((id, v: { file: File; folderId?: string | null }) => uploadFile(id, v.file, v.folderId), ["media"])
+/** Gateway mode only. */
+export const useAddMediaFromLink = () => useWsMutation(addMediaFromLink, ["media"])
 
 // ── Analytics ───────────────────────────────────────────────────────────
 

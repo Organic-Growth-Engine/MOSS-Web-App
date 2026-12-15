@@ -24,6 +24,12 @@ function storageFor(data: WorkspaceData) {
   return { ...fixtureStorage, usedBytes: data.media.reduce((s, m) => s + m.sizeBytes, 0) }
 }
 
+/** Stands in for the server-made thumbnail: shows the picked image itself until the page reloads. */
+export function attachPreview(uploadId: string, file: File) {
+  const upload = db.uploads.get(uploadId)
+  if (upload && file.type.startsWith("image/")) upload.previewUrl = URL.createObjectURL(file)
+}
+
 export const mediaMock: MediaService = {
   async listMedia(id, { folderId, kind, q, sort = "-createdAt", page, pageSize } = {}) {
     const { data } = await workspaceFor(id)
@@ -78,7 +84,7 @@ export const mediaMock: MediaService = {
       height: video ? 1920 : 3000,
       folderId: upload.folderId,
       url: `https://media.origin.example/${id}/${upload.fileName}`,
-      thumbnailUrl: null,
+      thumbnailUrl: upload.previewUrl ?? null,
       status: "ready",
       usage: { scheduledPostCount: 0, postIds: [] },
       createdBy: { userId: user.id, name: user.name },

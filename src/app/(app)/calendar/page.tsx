@@ -20,11 +20,13 @@ import { useBestTimes, useCalendar, usePostCounts, usePosts } from "@/lib/api/ho
 import { useWorkspace } from "@/lib/api/hooks/workspace-context";
 import { LIVE_PLATFORMS, platformMeta } from "@/config/platforms";
 import { PageHeader } from "@/components/layout/page-header";
+import { ScheduleTabs } from "@/components/layout/schedule-tabs";
 import { Panel, PanelTitle } from "@/components/shared/panel";
 import { PlatformRow } from "@/components/shared/platform-icon";
 import { ErrorState, LoadingBlock } from "@/components/shared/query-state";
 import { StatusPill, type Tone } from "@/components/shared/status-pill";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { NativeSelect } from "@/components/ui/native-select";
 
 type View = "month" | "week" | "list";
 
@@ -38,18 +40,20 @@ const toneByStatus: Record<PostStatus, Tone> = {
 };
 const chipClass: Record<Tone, string> = {
   success: "bg-success-soft text-success",
-  primary: "bg-primary-soft text-primary",
+  primary: "bg-primary-soft text-accent-foreground",
   warning: "bg-warning-soft text-warning",
   info: "bg-info-soft text-info",
   danger: "bg-destructive-soft text-destructive",
+  violet: "bg-violet-soft text-violet",
   neutral: "bg-muted text-muted-foreground",
 };
 const dotClass: Record<Tone, string> = {
   success: "bg-success",
-  primary: "bg-primary",
+  primary: "bg-brand",
   warning: "bg-warning",
   info: "bg-info",
   danger: "bg-destructive",
+  violet: "bg-violet",
   neutral: "bg-muted-foreground",
 };
 
@@ -109,17 +113,15 @@ export default function CalendarPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Your content, in rhythm."
-        description="A little planning makes room for good ideas."
+        title="Schedule"
+        description="Plan what goes out, where and when."
         actions={
-          <Link href="/compose" className={buttonVariants()}>
-            <Plus aria-hidden /> Create post
-          </Link>
+          <ScheduleTabs current="/calendar" />
         }
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <h2 className="min-w-40 text-lg font-semibold">
+          <h2 className="min-w-40 text-xl font-bold tracking-tight">
             {view === "week"
               ? `Week of ${keyLabel(range.from, { month: "short", day: "numeric" })}`
               : monthLabel}
@@ -135,11 +137,10 @@ export default function CalendarPage() {
           </Button>
         </div>
         <div className="flex gap-2">
-          <select
+          <NativeSelect
             aria-label="Filter by channel"
             value={platform}
             onChange={(e) => setPlatform(e.target.value as Platform | "")}
-            className="h-9 rounded-lg border bg-card px-3 text-sm"
           >
             <option value="">All channels</option>
             {LIVE_PLATFORMS.map((p) => (
@@ -147,22 +148,21 @@ export default function CalendarPage() {
                 {platformMeta[p].name}
               </option>
             ))}
-          </select>
-          <select
+          </NativeSelect>
+          <NativeSelect
             aria-label="Calendar view"
             value={view}
             onChange={(e) => setView(e.target.value as View)}
-            className="h-9 rounded-lg border bg-card px-3 text-sm"
           >
             <option value="month">Month</option>
             <option value="week">Week</option>
             <option value="list">List</option>
-          </select>
+          </NativeSelect>
         </div>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_280px]">
-        <Panel className="overflow-hidden p-0">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_312px]">
+        <Panel className="overflow-hidden p-0 sm:p-0">
           {calendar.isError ? (
             <div className="p-4">
               <ErrorState error={calendar.error} onRetry={() => calendar.refetch()} />
@@ -197,10 +197,10 @@ export default function CalendarPage() {
                       type="button"
                       disabled={!isCurrent}
                       onClick={() => setSelected(key)}
-                      className={`${view === "week" ? "min-h-64" : "min-h-24 sm:min-h-28"} border-r border-b p-1.5 text-left transition-colors last:border-r-0 sm:p-2 ${isSelected ? "bg-primary-soft/60" : "hover:bg-muted/50"} ${!isCurrent ? "bg-muted/10" : ""}`}
+                      className={`${view === "week" ? "min-h-64" : "min-h-24 sm:min-h-32"} flex min-w-0 flex-col items-stretch border-r border-b p-1.5 text-left transition-colors last:border-r-0 sm:p-2 ${isSelected ? "bg-primary-soft/50" : "hover:bg-muted/50"} ${!isCurrent ? "bg-muted/10" : ""}`}
                     >
                       <span
-                        className={`inline-flex size-7 items-center justify-center rounded-full text-xs ${isSelected ? "bg-primary font-semibold text-primary-foreground" : "text-foreground"}`}
+                        className={`inline-flex size-7 shrink-0 items-center justify-center rounded-full text-[13px] ${isSelected ? "bg-primary font-semibold text-primary-foreground" : "text-foreground"}`}
                       >
                         {isCurrent ? Number(key.slice(8)) : ""}
                       </span>
@@ -208,7 +208,7 @@ export default function CalendarPage() {
                         {shown.map((entry) => (
                           <span
                             key={entry.postId}
-                            className={`hidden truncate rounded px-1.5 py-1 text-[10px] sm:block ${chipClass[toneByStatus[entry.status]]}`}
+                            className={`hidden truncate rounded-lg px-2 py-1 text-[11px] font-medium sm:block ${chipClass[toneByStatus[entry.status]]}`}
                           >
                             <span className="block truncate">
                               {formatTime(entry.publishAt, tz)} · {entry.title}
@@ -250,7 +250,7 @@ export default function CalendarPage() {
 
         <aside className="space-y-4">
           <Panel className="p-4">
-            <PanelTitle className="text-base">Coming up</PanelTitle>
+            <PanelTitle>Selected day</PanelTitle>
             {calendar.isPending ? (
               <LoadingBlock lines={4} className="mt-4 border-t pt-4" />
             ) : selectedEntries.length ? (
@@ -285,7 +285,7 @@ export default function CalendarPage() {
             </Link>
           </Panel>
           <Panel className="p-4">
-            <PanelTitle className="text-base">This week</PanelTitle>
+            <PanelTitle>This week</PanelTitle>
             <div className="mt-4 space-y-3 text-sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Scheduled posts</span>
@@ -301,7 +301,7 @@ export default function CalendarPage() {
             </div>
           </Panel>
           <Panel className="p-4">
-            <PanelTitle className="text-base">Next scheduled</PanelTitle>
+            <PanelTitle>Next scheduled</PanelTitle>
             {upcoming.isError ? (
               <ErrorState className="mt-3" error={upcoming.error} onRetry={() => upcoming.refetch()} />
             ) : upcoming.isPending ? (
@@ -316,7 +316,7 @@ export default function CalendarPage() {
                     <button key={post.id} onClick={() => jumpTo(key)} className="block w-full text-left">
                       <p className="truncate text-sm font-medium">{post.title}</p>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        {key} · {formatTime(post.publishAt!, tz)}
+                        {formatInTz(post.publishAt!, tz, { weekday: "short", month: "short", day: "numeric" })} · {formatTime(post.publishAt!, tz)}
                       </p>
                     </button>
                   );
@@ -355,7 +355,7 @@ function ListView({
             <button
               type="button"
               onClick={() => onSelect(key)}
-              className={`grid w-full grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 text-left sm:px-5 ${key === selectedDate ? "bg-primary-soft/60" : "hover:bg-muted/50"}`}
+              className={`grid w-full grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 text-left sm:px-5 ${key === selectedDate ? "bg-primary-soft/50" : "hover:bg-muted/50"}`}
             >
               <span className="text-xs text-muted-foreground">
                 {formatInTz(entry.publishAt, tz, { weekday: "short", month: "short", day: "numeric" })}

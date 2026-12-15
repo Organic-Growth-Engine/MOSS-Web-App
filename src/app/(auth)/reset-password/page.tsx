@@ -74,7 +74,7 @@ function ResetPassword() {
             onChange={(e) => setConfirm(e.target.value)}
             error={mismatch ? "Passwords don't match." : undefined}
           />
-          <Button type="submit" className="h-10 w-full" disabled={reset.isPending || mismatch}>
+          <Button type="submit" className="w-full" disabled={reset.isPending || mismatch}>
             {reset.isPending ? "Saving…" : "Set new password"}
           </Button>
         </form>

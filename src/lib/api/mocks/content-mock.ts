@@ -89,7 +89,7 @@ function resolveDestinations(
   return out
 }
 
-function rollUp(post: Post) {
+export function rollUp(post: Post) {
   const published = post.destinations.filter((d) => d.status === "published").length
   const pending = post.destinations.some((d) => d.status === "publishing")
   post.status = pending
@@ -99,6 +99,26 @@ function rollUp(post: Post) {
       : published > 0
         ? "partially_published"
         : "failed"
+}
+
+/** All destinations have settled: updates the post's status and tells the user. */
+export function finishPublishing(data: WorkspaceData, post: Post) {
+  rollUp(post)
+  post.updatedAt = new Date().toISOString()
+  const ok = post.destinations.filter((d) => d.status === "published").length
+  const notification: Notification = {
+    id: newId("ntf"),
+    type: post.status === "published" ? "publish_succeeded" : post.status === "failed" ? "publish_failed" : "publish_partially_failed",
+    severity: post.status === "published" ? "success" : post.status === "failed" ? "error" : "warning",
+    title: post.title,
+    detail: post.status === "published" ? `Published to ${ok} accounts · Just now` : `${ok} published · ${post.destinations.length - ok} need attention`,
+    href: `/posts/${post.id}`,
+    readAt: null,
+    createdAt: new Date().toISOString(),
+  }
+  data.notifications.unshift(notification)
+  emit(data.workspace.id, { type: "post.updated", postId: post.id, postStatus: post.status })
+  emit(data.workspace.id, { type: "notification.created", notification })
 }
 
 /** Simulates the publisher worker: settles "publishing" destinations shortly after. */
@@ -120,22 +140,7 @@ function settleLater(data: WorkspaceData, post: Post) {
         })
       }
     }
-    rollUp(post)
-    post.updatedAt = new Date().toISOString()
-    const ok = post.destinations.filter((d) => d.status === "published").length
-    const notification: Notification = {
-      id: newId("ntf"),
-      type: post.status === "published" ? "publish_succeeded" : post.status === "failed" ? "publish_failed" : "publish_partially_failed",
-      severity: post.status === "published" ? "success" : post.status === "failed" ? "error" : "warning",
-      title: post.title,
-      detail: post.status === "published" ? `Published to ${ok} accounts · Just now` : `${ok} published · ${post.destinations.length - ok} need attention`,
-      href: `/posts/${post.id}`,
-      readAt: null,
-      createdAt: new Date().toISOString(),
-    }
-    data.notifications.unshift(notification)
-    emit(data.workspace.id, { type: "post.updated", postId: post.id, postStatus: post.status })
-    emit(data.workspace.id, { type: "notification.created", notification })
+    finishPublishing(data, post)
   }, 1500)
 }
 
@@ -199,6 +204,18 @@ export const contentMock: ContentService = {
     const { data } = await workspaceFor(id, "editor")
     if (!caption.trim()) return validationError("caption", "Write a caption first.")
     return respond({ hashtags: [`#${data.workspace.name.replace(/\s+/g, "")}`, "#RoomToGrow"] })
+  },
+
+  async generateMetadata(id, { caption, title, platforms }) {
+    await workspaceFor(id, "editor")
+    if (!caption.trim()) return validationError("caption", "Write a caption first.")
+    return respond({
+      data: platforms.map((platform) => ({
+        platform,
+        caption: platform === "x" ? `${caption.slice(0, 250)} #RoomToGrow` : `${caption}\n\n#RoomToGrow`,
+        title: title || caption.slice(0, 60),
+      })),
+    })
   },
 
   async getPost(id, postId) {

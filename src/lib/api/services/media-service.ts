@@ -2,7 +2,7 @@
 import { apiConfig } from "@/lib/api/config"
 import { ApiError } from "@/lib/api/errors"
 import { http, path } from "@/lib/api/http"
-import { mediaMock } from "@/lib/api/mocks/media-mock"
+import { attachPreview, mediaMock } from "@/lib/api/mocks/media-mock"
 import type {
   CreateFolderRequest,
   CreateUploadRequest,
@@ -69,6 +69,8 @@ export async function uploadFile(workspaceId: string, file: File, folderId?: str
     const res = await fetch(ticket.uploadUrl, { method: ticket.method, headers: ticket.headers, body: file })
     if (!res.ok)
       throw new ApiError({ status: res.status, code: "INTERNAL", message: "The upload didn't finish. Please try again." })
+  } else {
+    attachPreview(ticket.uploadId, file)
   }
   return mediaService.completeUpload(workspaceId, ticket.uploadId)
 }

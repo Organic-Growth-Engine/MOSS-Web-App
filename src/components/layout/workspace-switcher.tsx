@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
-import { Check, ChevronsUpDown, Plus } from "lucide-react"
+import { Check, ChevronDown, Plus } from "lucide-react"
 
 import { errorMessage } from "@/lib/api/errors"
 import { refreshSession } from "@/lib/api/http"
@@ -60,19 +60,24 @@ export function WorkspaceSwitcher() {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger
-          className="flex w-full items-center gap-3 rounded-xl border bg-card p-3 text-left hover:bg-muted/60"
+          className="flex w-full items-center gap-3 rounded-[18px] bg-ink p-3.5 text-left text-ink-foreground transition-opacity hover:opacity-95"
           aria-label={workspace ? `Workspace: ${workspace.name}. Switch workspace` : "Switch workspace"}
         >
-          <InitialsAvatar initials={workspace?.initials ?? ""} size="sm" />
+          <span
+            aria-hidden
+            className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-black text-sm font-bold"
+          >
+            {workspace?.initials}
+          </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[13px] font-semibold">{workspace?.name ?? " "}</span>
-            <span className="block truncate text-xs text-muted-foreground">
+            <span className="block truncate text-[15px] font-semibold">{workspace?.name ?? " "}</span>
+            <span className="block truncate text-[13px] text-white/60">
               {workspace ? kindLabel[workspace.kind] : " "}
             </span>
           </span>
-          <ChevronsUpDown className="size-4 text-muted-foreground" aria-hidden />
+          <ChevronDown className="size-5" aria-hidden />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="min-w-52">
+        <DropdownMenuContent align="start" side="top" sideOffset={8} className="min-w-52">
           {workspaces?.data.map((w) => (
             <DropdownMenuItem key={w.id} onClick={() => select(w.id)}>
               <InitialsAvatar initials={w.initials} size="xs" />
@@ -102,7 +107,7 @@ export function WorkspaceSwitcher() {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="mt-1.5 h-10 w-full rounded-lg border bg-background px-3 text-sm"
+                className="mt-1.5 h-11 w-full rounded-xl border border-input bg-card px-3.5 text-sm"
               />
             </label>
             {create.isError && <p className="text-xs text-destructive">{errorMessage(create.error)}</p>}

@@ -35,7 +35,7 @@ function Login() {
       router.replace(next);
     },
   });
-  const hasGoogle = !providers || providers.some((p) => p.id === "google");
+  const hasGoogle = providers?.some((p) => p.id === "google");
   const hasPassword = !providers || providers.some((p) => p.id === "password");
 
   return (
@@ -45,7 +45,7 @@ function Login() {
       footer={
         <>
           New to Origin?{" "}
-          <Link href="/signup" className="font-medium text-primary hover:underline">
+          <Link href="/signup" className="font-semibold text-foreground underline-offset-4 hover:underline">
             Create an account
           </Link>
         </>
@@ -85,11 +85,11 @@ function Login() {
             onChange={(e) => setPassword(e.target.value)}
           />
           <div className="flex justify-end">
-            <Link href="/forgot-password" className="text-xs font-medium text-primary hover:underline">
+            <Link href="/forgot-password" className="text-xs font-semibold text-foreground underline-offset-4 hover:underline">
               Forgot password?
             </Link>
           </div>
-          <Button type="submit" className="h-10 w-full" disabled={login.isPending}>
+          <Button type="submit" className="w-full" disabled={login.isPending}>
             {login.isPending ? "Signing in…" : "Sign in"}
           </Button>
         </form>

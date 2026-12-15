@@ -2,8 +2,9 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowUpRight, Link2, Lock, Plus, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Link2, Lock, Plus, RotateCw, ShieldCheck } from "lucide-react";
 
+import { apiConfig } from "@/lib/api/config";
 import { errorMessage, isApiError } from "@/lib/api/errors";
 import { formatInTz, platformName } from "@/lib/format";
 import type { Platform, SocialAccount } from "@/lib/api/types";
@@ -103,12 +104,18 @@ function Accounts() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Your corner of the internet."
-        description="Keep every account connected, healthy and ready to share."
+        title="Accounts"
+        description="Keep every account connected and ready to publish."
         actions={
-          <Button onClick={() => setConnectOpen(true)}>
-            <Plus aria-hidden /> Connect account
-          </Button>
+          apiConfig.gatewayMode ? (
+            <Button variant="outline" disabled={accountsQuery.isFetching} onClick={() => accountsQuery.refetch()}>
+              <RotateCw aria-hidden /> {accountsQuery.isFetching ? "Checking…" : "Check again"}
+            </Button>
+          ) : (
+            <Button onClick={() => setConnectOpen(true)}>
+              <Plus aria-hidden /> Connect account
+            </Button>
+          )
         }
       />
       {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
@@ -127,12 +134,14 @@ function Accounts() {
       )}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <PanelTitle className="text-base">Authorized accounts · {active.length}</PanelTitle>
+          <PanelTitle>Authorized accounts · {active.length}</PanelTitle>
           <p className="mt-1 text-xs text-muted-foreground">
-            Connected accounts belong to the {workspace?.name ?? ""} workspace.
+            {apiConfig.gatewayMode
+              ? "Set by the credentials in the End-Services gateway. Connected means the platform's service is running; the credentials themselves aren't checked."
+              : `Connected accounts belong to the ${workspace?.name ?? ""} workspace.`}
           </p>
         </div>
-        {workspace && accountsQuery.data && (
+        {workspace && accountsQuery.data && !apiConfig.gatewayMode && (
           <p className="text-xs text-muted-foreground">
             {active.length} of {workspace.plan.accountSlots} account slots used · {active.length - reconnectCount} healthy ·{" "}
             {reconnectCount} need reconnect · {workspace.plan.name} plan
@@ -164,21 +173,23 @@ function Accounts() {
         </div>
       )}
 
-      <Panel className="flex flex-col items-start justify-between gap-4 border-dashed sm:flex-row sm:items-center">
-        <div>
-          <PanelTitle className="text-base">Make room for more.</PanelTitle>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Connect another brand or account to your {workspace?.name ?? ""} workspace.
-          </p>
-        </div>
-        <Button variant="outline" onClick={() => setConnectOpen(true)}>
-          Connect account
-        </Button>
-      </Panel>
+      {!apiConfig.gatewayMode && (
+        <Panel className="flex flex-col items-start justify-between gap-4 border-dashed sm:flex-row sm:items-center">
+          <div>
+            <PanelTitle>Add another account</PanelTitle>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Connect another brand or account to your {workspace?.name ?? ""} workspace.
+            </p>
+          </div>
+          <Button variant="outline" onClick={() => setConnectOpen(true)}>
+            Connect account
+          </Button>
+        </Panel>
+      )}
       <Panel className="p-4 sm:p-5">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="size-4 text-primary" aria-hidden />
-          <PanelTitle className="text-base">Official platform authorization</PanelTitle>
+          <ShieldCheck className="size-5" strokeWidth={1.75} aria-hidden />
+          <PanelTitle>Official platform authorization</PanelTitle>
         </div>
         <p className="mt-2 text-sm text-muted-foreground">
           Origin never stores your social account password. You can revoke access at any time.
@@ -234,13 +245,13 @@ function AccountCard({
         ? { tone: "warning" as const, label: "Expires soon" }
         : account.status === "expired"
           ? { tone: "warning" as const, label: "Expired" }
-          : { tone: "neutral" as const, label: "Not connected" };
+          : { tone: "neutral" as const, label: apiConfig.gatewayMode ? "Offline" : "Not connected" };
   return (
     <Panel className="p-4 sm:p-5">
       <div className="flex items-center gap-3 border-b pb-3">
         <PlatformTile platform={account.platform} />
         <div className="min-w-0 flex-1">
-          <PanelTitle className="text-base">{platformName(account.platform)}</PanelTitle>
+          <PanelTitle>{platformName(account.platform)}</PanelTitle>
           <p className="text-xs text-muted-foreground">
             {account.platform === "instagram" ? "Business or Creator · Facebook Page" : account.accountType}
           </p>
@@ -248,15 +259,27 @@ function AccountCard({
         <StatusPill tone={status.tone}>{status.label}</StatusPill>
       </div>
       <div className="flex flex-wrap items-center gap-3 py-4">
-        <span className="flex size-9 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-primary">
+        <span className="flex size-10 items-center justify-center rounded-full bg-primary-soft text-[13px] font-semibold">
           {initials}
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{account.displayName}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {account.accountType} · {account.audience.toLocaleString()} {account.audienceLabel}
+            {account.accountType}
+            {!apiConfig.gatewayMode && ` · ${account.audience.toLocaleString()} ${account.audienceLabel}`}
           </p>
         </div>
+        {apiConfig.profileUrl[account.platform] && (
+          <a
+            href={apiConfig.profileUrl[account.platform]}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 text-xs font-semibold underline-offset-4 hover:underline"
+          >
+            View <ArrowUpRight className="size-3.5" aria-hidden />
+            <span className="sr-only">{platformName(account.platform)} account</span>
+          </a>
+        )}
         {account.isDefault && <StatusPill tone="primary">Default</StatusPill>}
         {account.isAddOn && <StatusPill>Paid extra</StatusPill>}
       </div>
@@ -266,21 +289,23 @@ function AccountCard({
           <span>{account.connectedAt ? formatInTz(account.connectedAt, tz, { dateStyle: "medium" }) : ""}</span>
         </div>
       )}
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        {account.status === "expired" || account.status === "expires_soon" ? (
-          <Button size="sm" disabled={busy} onClick={onReconnect}>
-            Reconnect account
+      {!apiConfig.gatewayMode && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {account.status === "expired" || account.status === "expires_soon" ? (
+            <Button size="sm" disabled={busy} onClick={onReconnect}>
+              Reconnect account
+            </Button>
+          ) : account.status === "not_connected" ? (
+            <Button size="sm" disabled={busy} onClick={onReconnect}>
+              <Link2 aria-hidden /> Connect
+            </Button>
+          ) : null}
+          <Button size="sm" variant="outline" onClick={onManage}>
+            Manage connection
           </Button>
-        ) : account.status === "not_connected" ? (
-          <Button size="sm" disabled={busy} onClick={onReconnect}>
-            <Link2 aria-hidden /> Connect
-          </Button>
-        ) : null}
-        <Button size="sm" variant="outline" onClick={onManage}>
-          Manage connection
-        </Button>
-      </div>
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
+        </div>
+      )}
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
         {account.permissions.map((permission) => (
           <span key={permission}>✓ {permission}</span>
         ))}
@@ -383,7 +408,7 @@ function ConnectDialog({
                 type="button"
                 disabled={start.isPending}
                 onClick={() => connect(platform)}
-                className="flex w-full items-center gap-3 rounded-lg border p-3 text-left hover:bg-muted/50 disabled:opacity-60"
+                className="flex w-full items-center gap-3 rounded-2xl border p-3 text-left hover:bg-muted/50 disabled:opacity-60"
               >
                 <PlatformTile platform={platform} size="sm" />
                 <span className="min-w-0 flex-1">
@@ -463,7 +488,7 @@ function ManageDialog({
               </dd>
             </dl>
             {account.isDefault && (
-              <p className="flex gap-2 rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
+              <p className="flex gap-2 rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground">
                 <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
                 This is your included {platformName(account.platform)} account. Compose always publishes here. It can be
                 reconnected, but not disconnected or replaced.

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Plus, Search } from "lucide-react";
+import { Search, Type } from "lucide-react";
 
 import { now } from "@/lib/clock";
 import { formatDuration, formatInTz, mediaKindLabel, postStatusLabel, timeAgo } from "@/lib/format";
@@ -13,14 +13,18 @@ import { contentService } from "@/lib/api/services/content-service";
 import { LIVE_PLATFORMS, platformMeta } from "@/config/platforms";
 import { useDebounced } from "@/hooks/use-debounced";
 import { PageHeader } from "@/components/layout/page-header";
+import { ScheduleTabs } from "@/components/layout/schedule-tabs";
 import { PostActions } from "@/components/posts/post-actions";
 import { ExportMenu } from "@/components/shared/export-menu";
 import { Panel } from "@/components/shared/panel";
 import { PlatformRow } from "@/components/shared/platform-icon";
 import { ErrorState } from "@/components/shared/query-state";
+import { Segmented } from "@/components/shared/segmented";
+import { MediaThumb } from "@/components/shared/media-thumb";
 import { StatusPill } from "@/components/shared/status-pill";
 import { statusTone } from "@/components/posts/post-status";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const PAGE_SIZE = 8;
@@ -72,29 +76,18 @@ export default function PostsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Every post, in one place."
-        description="From the first draft to the last successful destination."
+        title="Posts"
+        description="Every draft, scheduled and published post."
         actions={
-          <Link href="/compose" className={buttonVariants()}>
-            <Plus aria-hidden /> Create post
-          </Link>
+          <ScheduleTabs current="/posts" />
         }
       />
-      <div className="flex gap-1 overflow-x-auto border-b" role="tablist" aria-label="Filter posts">
-        {filters.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={filter === item.id}
-            onClick={() => resetPage(setFilter)(item.id)}
-            className={`mb-[-1px] flex h-10 shrink-0 items-center gap-2 border-b-2 px-3 text-sm transition-colors ${filter === item.id ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
-          >
-            {item.label}
-            <span className="text-xs opacity-70">{countFor(item.id) ?? "–"}</span>
-          </button>
-        ))}
-      </div>
+      <Segmented
+        label="Filter posts"
+        value={filter}
+        onChange={resetPage(setFilter)}
+        items={filters.map((f) => ({ value: f.id, label: f.label, meta: countFor(f.id) ?? "–" }))}
+      />
       <div className="flex flex-col gap-3 md:flex-row md:items-center">
         <label className="relative min-w-0 flex-1">
           <Search
@@ -105,14 +98,14 @@ export default function PostsPage() {
             value={query}
             onChange={(event) => resetPage(setQuery)(event.target.value)}
             placeholder="Search posts..."
-            className="h-10 w-full rounded-lg border bg-card pl-10 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-11 w-full rounded-xl border border-input bg-card pl-10 pr-3 text-sm"
           />
         </label>
-        <select
+        <NativeSelect
           aria-label="Filter by platform"
           value={platform}
           onChange={(event) => resetPage(setPlatform)(event.target.value as Platform | "")}
-          className="h-10 rounded-lg border bg-card px-3 text-sm text-foreground md:w-44"
+          className="md:w-44"
         >
           <option value="">All platforms</option>
           {LIVE_PLATFORMS.map((p) => (
@@ -120,15 +113,15 @@ export default function PostsPage() {
               {platformMeta[p].name}
             </option>
           ))}
-        </select>
+        </NativeSelect>
         <ExportMenu
           filename={(format) => `posts-${new Date().toISOString().slice(0, 10)}.${format}`}
           run={(format) => contentService.exportPosts(workspaceId!, format, listFilters)}
         />
       </div>
 
-      <Panel className="overflow-hidden p-0">
-        <div className={`hidden ${grid} items-center gap-4 border-b bg-muted/40 px-5 py-3 text-[11px] font-medium tracking-wide text-muted-foreground uppercase md:grid`}>
+      <Panel className="overflow-hidden p-0 sm:p-0">
+        <div className={`hidden ${grid} items-center gap-4 border-b bg-muted/40 px-5 py-3 text-[13px] font-medium text-muted-foreground md:grid`}>
           <span>Post</span>
           <span>Destinations</span>
           <span>Status</span>
@@ -187,19 +180,21 @@ export default function PostsPage() {
 
 function PostRow({ post, tz }: { post: Post; tz: string }) {
   const media = post.media[0];
-  const chip =
-    media?.kind === "video" ? formatDuration(media.durationSeconds) : media ? "IMG" : "TXT";
   return (
     <article className={`grid gap-3 border-b p-4 last:border-0 ${grid} md:items-center md:gap-4 md:px-5`}>
       <div className="flex min-w-0 items-center gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted text-[10px] font-semibold text-muted-foreground">
-          {chip}
-        </span>
+        {media ? (
+          <MediaThumb asset={media} showDuration={false} className="size-12 shrink-0" iconClassName="size-5" />
+        ) : (
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-muted">
+            <Type className="size-5 text-muted-foreground" strokeWidth={1.6} aria-hidden />
+          </span>
+        )}
         <div className="min-w-0">
-          <Link href={`/posts/${post.id}`} className="block truncate text-sm font-medium hover:underline">
+          <Link href={`/posts/${post.id}`} className="block truncate text-[15px] font-semibold hover:underline">
             {post.title}
           </Link>
-          <p className="mt-1 truncate text-xs text-muted-foreground">{mediaKindLabel(post.mediaType)}</p>
+          <p className="mt-1 truncate text-xs text-muted-foreground">{[mediaKindLabel(post.mediaType), media && formatDuration(media.durationSeconds)].filter(Boolean).join(" · ")}</p>
         </div>
       </div>
       <div className="flex items-center justify-between gap-3 md:block">

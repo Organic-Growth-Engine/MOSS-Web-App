@@ -19,6 +19,8 @@ export type RequestOptions = {
   /** Public endpoints (sign-in, sign-up, invitation preview) skip the Authorization header. */
   auth?: boolean
   responseType?: "json" | "blob" | "none"
+  /** Overrides the default timeout, for slow endpoints such as AI. */
+  timeoutMs?: number
 }
 
 /** Called when the session can't be refreshed; the auth guard redirects to /login. */
@@ -80,9 +82,9 @@ async function send<T>(
   pathname: string,
   options: RequestOptions = {}
 ): Promise<T> {
-  const { query, body, signal, auth = true, responseType = "json" } = options
+  const { query, body, signal, auth = true, responseType = "json", timeoutMs = apiConfig.timeoutMs } = options
   const timeout = new AbortController()
-  const timer = setTimeout(() => timeout.abort(), apiConfig.timeoutMs)
+  const timer = setTimeout(() => timeout.abort(), timeoutMs)
   const onAbort = () => timeout.abort()
   signal?.addEventListener("abort", onAbort)
 
@@ -126,6 +128,9 @@ export async function request<T>(
   pathname: string,
   options: RequestOptions = {}
 ): Promise<T> {
+  // Right after a page load there's no token yet: restore the session first instead of
+  // collecting a 401. Concurrent callers share one refresh.
+  if (options.auth !== false && !session.token && !apiConfig.useMock.identity) await refreshSession()
   try {
     return await send<T>(service, method, pathname, options)
   } catch (error) {

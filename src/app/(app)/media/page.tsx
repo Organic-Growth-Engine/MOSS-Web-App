@@ -3,9 +3,8 @@
 import { useState } from "react";
 import {
   FilePlus2,
-  Film,
+  Folder,
   FolderPlus,
-  Image as ImageIcon,
   MoreHorizontal,
   Search,
   Upload,
@@ -28,10 +27,12 @@ import { useWorkspace } from "@/lib/api/hooks/workspace-context";
 import { useDebounced } from "@/hooks/use-debounced";
 import { PageHeader } from "@/components/layout/page-header";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { MediaThumb } from "@/components/shared/media-thumb";
 import { Panel } from "@/components/shared/panel";
 import { ErrorState, LoadingBlock, Notice, type NoticeState } from "@/components/shared/query-state";
 import { StatusPill } from "@/components/shared/status-pill";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { NativeSelect } from "@/components/ui/native-select";
 import {
   Dialog,
   DialogContent,
@@ -51,12 +52,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 const PAGE_SIZE = 8;
-const tileStyles = [
-  "from-[#e8e4df] to-[#f6f1e8]",
-  "from-[#dbe7df] to-[#f2f4ed]",
-  "from-[#eaded4] to-[#f5efe7]",
-  "from-[#dfe5ec] to-[#eff1f4]",
-];
 
 export default function MediaPage() {
   const [folder, setFolder] = useState("all");
@@ -103,8 +98,8 @@ export default function MediaPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Good things, ready to share."
-        description="Your creative library, thoughtfully organized."
+        title="Assets"
+        description="Every image and video your team can post."
         actions={
           <>
             <Button variant="outline" onClick={() => setFolderDialog(true)}>
@@ -131,7 +126,7 @@ export default function MediaPage() {
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {folders.isPending
-          ? [0, 1, 2, 3].map((i) => <LoadingBlock key={i} className="h-[72px]" />)
+          ? [0, 1, 2, 3].map((i) => <LoadingBlock key={i} className="h-[76px]" />)
           : folders.isError
             ? <ErrorState className="sm:col-span-2 xl:col-span-4" error={folders.error} onRetry={() => folders.refetch()} />
             : tiles.map((item) => (
@@ -139,13 +134,13 @@ export default function MediaPage() {
                   key={item.id}
                   type="button"
                   onClick={() => setFolder(item.id)}
-                  className={`flex h-[72px] items-center gap-3 rounded-xl border px-4 text-left transition-colors ${folder === item.id ? "border-primary bg-primary-soft/70 text-primary" : "bg-card hover:bg-muted/50"}`}
+                  className={`flex h-[76px] items-center gap-3.5 rounded-[20px] border px-4 text-left shadow-panel transition-colors ${folder === item.id ? "border-transparent bg-primary-soft" : "bg-card hover:bg-muted/50"}`}
                 >
-                  <span className="flex size-8 items-center justify-center rounded-md bg-background">
-                    <FolderPlus className="size-4" aria-hidden />
+                  <span className="flex size-10 items-center justify-center rounded-xl bg-background/80">
+                    <Folder className="size-5" strokeWidth={1.6} aria-hidden />
                   </span>
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-medium">{item.name}</span>
+                    <span className="block truncate text-[15px] font-semibold">{item.name}</span>
                     <span className="text-xs text-muted-foreground">{item.assetCount} assets</span>
                   </span>
                 </button>
@@ -161,29 +156,29 @@ export default function MediaPage() {
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search your media..."
-            className="h-10 w-full rounded-lg border bg-card pl-10 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            placeholder="Search your assets…"
+            className="h-11 w-full rounded-xl border border-input bg-card pl-10 pr-3 text-sm"
           />
         </label>
-        <select
+        <NativeSelect
           aria-label="Filter by file type"
           value={kind}
           onChange={(event) => setKind(event.target.value as MediaKind | "all")}
-          className="h-10 rounded-lg border bg-card px-3 text-sm sm:w-40"
+          className="sm:w-40"
         >
           <option value="all">All file types</option>
           <option value="image">Images</option>
           <option value="video">Videos</option>
-        </select>
-        <select
+        </NativeSelect>
+        <NativeSelect
           aria-label="Sort media"
           value={sort}
           onChange={(event) => setSort(event.target.value as typeof sort)}
-          className="h-10 rounded-lg border bg-card px-3 text-sm sm:w-40"
+          className="sm:w-40"
         >
           <option value="-createdAt">Newest first</option>
           <option value="createdAt">Oldest first</option>
-        </select>
+        </NativeSelect>
         <span className="text-xs text-muted-foreground sm:ml-auto">
           {folderName} · {assets.length} shown
         </span>
@@ -199,8 +194,8 @@ export default function MediaPage() {
         </div>
       ) : assets.length ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {assets.map((asset, index) => (
-            <AssetCard key={asset.id} asset={asset} index={index} folders={folderList} onNotice={setNotice} />
+          {assets.map((asset) => (
+            <AssetCard key={asset.id} asset={asset} folders={folderList} onNotice={setNotice} />
           ))}
         </div>
       ) : (
@@ -222,7 +217,7 @@ export default function MediaPage() {
                 <span>{usedPct}%</span>
               </div>
               <div className="h-1.5 rounded-full bg-muted">
-                <div className="h-full rounded-full bg-primary" style={{ width: `${usedPct}%` }} />
+                <div className="h-full rounded-full bg-brand" style={{ width: `${usedPct}%` }} />
               </div>
             </>
           ) : (
@@ -256,12 +251,10 @@ export default function MediaPage() {
 
 function AssetCard({
   asset,
-  index,
   folders,
   onNotice,
 }: {
   asset: MediaAsset;
-  index: number;
   folders: MediaFolder[];
   onNotice: (n: NoticeState) => void;
 }) {
@@ -272,7 +265,6 @@ function AssetCard({
   const [name, setName] = useState(asset.name);
   const [deleting, setDeleting] = useState(false);
   const isVideo = asset.kind === "video";
-  const Icon = isVideo ? Film : ImageIcon;
   const used = asset.usage.scheduledPostCount;
 
   const move = (folderId: string | null) =>
@@ -285,20 +277,13 @@ function AssetCard({
     );
 
   return (
-    <Panel className="overflow-hidden p-0">
-      <div
-        className={`relative flex aspect-[4/3] items-center justify-center bg-gradient-to-br ${tileStyles[index % tileStyles.length]}`}
-      >
-        <Icon className="size-10 text-foreground/30" strokeWidth={1.3} aria-hidden />
-        {isVideo && (
-          <span className="absolute right-3 bottom-3 rounded bg-foreground/75 px-2 py-1 text-[10px] font-medium text-background">
-            ▶ {formatDuration(asset.durationSeconds)}
-          </span>
-        )}
+    <Panel className="overflow-hidden p-0 sm:p-0">
+      <div className="relative p-2 pb-0">
+        <MediaThumb asset={asset} className="aspect-[4/3] w-full rounded-[14px]" iconClassName="size-9" />
         <DropdownMenu>
           <DropdownMenuTrigger
             aria-label={`More actions for ${asset.name}`}
-            className="absolute top-2 right-2 inline-flex size-8 items-center justify-center rounded-md bg-card/90 text-foreground shadow-sm"
+            className="absolute top-4 right-4 inline-flex size-9 items-center justify-center rounded-full bg-card/95 text-foreground shadow-sm"
           >
             <MoreHorizontal className="size-4" aria-hidden />
           </DropdownMenuTrigger>
@@ -368,7 +353,7 @@ function AssetCard({
               aria-label="File name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="h-10 w-full rounded-lg border bg-background px-3 text-sm"
+              className="h-11 w-full rounded-xl border border-input bg-card px-3.5 text-sm"
             />
             {update.isError && <p className="text-xs text-destructive">{errorMessage(update.error)}</p>}
             <div className="flex justify-end gap-2">
@@ -442,7 +427,7 @@ function NewFolderDialog({
             aria-label="Folder name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="h-10 w-full rounded-lg border bg-background px-3 text-sm"
+            className="h-11 w-full rounded-xl border border-input bg-card px-3.5 text-sm"
           />
           {create.isError && <p className="text-xs text-destructive">{errorMessage(create.error)}</p>}
           <div className="flex justify-end gap-2">

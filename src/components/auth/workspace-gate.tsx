@@ -54,7 +54,7 @@ export function WorkspaceGate({ children }: { children: React.ReactNode }) {
             await queryClient.invalidateQueries()
           }}
         >
-          <label className="block text-xs font-medium">
+          <label className="block text-[13px] font-medium">
             Workspace name
             <input
               required
@@ -62,7 +62,7 @@ export function WorkspaceGate({ children }: { children: React.ReactNode }) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Your brand or team"
-              className="mt-1.5 h-10 w-full rounded-lg border bg-background px-3 text-sm"
+              className="mt-1.5 h-11 w-full rounded-xl border border-input bg-card px-3.5 text-sm"
             />
           </label>
           {create.isError && <p className="text-xs text-destructive">{errorMessage(create.error)}</p>}

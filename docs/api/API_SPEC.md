@@ -31,7 +31,7 @@ Origin lets a team plan, create, schedule and publish social posts to Instagram,
 | Base URL | `/api/v1` (same origin as the web app) |
 | Format | JSON (`application/json`), UTF-8. Exports return `text/csv` or `application/pdf`. |
 | Versioning | Major version in the path (`/api/v1`). Additive changes (new fields, endpoints, enum values) don't bump the version; clients must ignore unknown fields. Breaking changes ship as `/api/v2`. |
-| Endpoints | **64** across **8** services (62 called by the web app, 2 browser-only OAuth callbacks) |
+| Endpoints | **65** across **8** services (63 called by the web app, 2 browser-only OAuth callbacks) |
 | Live updates | One Server-Sent Events stream per workspace (`GET W/events`) pushes notifications, post status, account health and fresh metrics |
 
 ## 2. Conventions
@@ -473,6 +473,13 @@ Compose → Suggest hashtags. Backed by a free AI model (backend's choice); no r
 { "caption": "A little room to grow. Meet our spring collection…", "platforms": ["instagram", "linkedin"] }
 ```
 `200` `{ "hashtags": ["#StudioNorth", "#RoomToGrow"] }`. **Errors:** `422` empty caption.
+
+#### `POST W/posts/metadata` — AI captions
+Compose → AI Assist → Write a caption for each platform. Each caption includes its hashtags and becomes that platform's `captionOverride`. Can take minutes on a local model. **Role:** editor.
+```json
+{ "caption": "A little room to grow…", "title": "Spring launch", "platforms": ["instagram", "x"] }
+```
+`200` `{ "data": [{ "platform": "x", "caption": "Room to grow. #RoomToGrow", "title": "Spring launch" }] }`. **Errors:** `422` empty caption.
 
 #### `GET W/posts/{postId}`
 Post detail page (polled every 1.5 s while `status=publishing`), Compose edit mode. **Role:** member. `200` `Post`. **Errors:** `404`.

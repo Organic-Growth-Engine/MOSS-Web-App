@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 
 import { onUnauthenticated } from "@/lib/api/http"
 import { session } from "@/lib/api/session"
-import { identityService } from "@/lib/api/services/identity-service"
+import { trySession } from "@/lib/auth/sign-in"
 import { LoadingBlock } from "@/components/shared/query-state"
 import { WorkspaceGate } from "@/components/auth/workspace-gate"
 
@@ -22,12 +22,9 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const toLogin = () => router.replace(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`)
     const stop = onUnauthenticated(toLogin)
-    if (!session.token) {
-      identityService
-        .exchangeToken({ grantType: "refresh_token" })
-        .then((token) => session.set(token))
-        .catch(toLogin)
-    }
+    trySession().then((restored) => {
+      if (!restored) toLogin()
+    })
     return stop
   }, [router])
 

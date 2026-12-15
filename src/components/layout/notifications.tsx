@@ -25,16 +25,16 @@ export function Notifications() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
-        className="relative inline-flex size-10 items-center justify-center rounded-lg text-foreground/80 hover:bg-muted"
+        className="relative inline-flex size-11 items-center justify-center rounded-full hover:bg-muted"
         aria-label={unread ? `Notifications, ${unread} ${unread === 1 ? "needs" : "need"} attention` : "Notifications"}
       >
-        <Bell className="size-5" strokeWidth={1.75} aria-hidden />
+        <Bell className="size-6" strokeWidth={1.6} aria-hidden />
         {unread > 0 && (
-          <span className="absolute top-2 right-2.5 size-2 rounded-full bg-primary ring-2 ring-background" />
+          <span className="absolute top-2 right-2 size-2.5 rounded-full bg-brand ring-2 ring-background" />
         )}
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 p-2">
-        <p className="px-2 pt-1 pb-2 text-sm font-semibold">Notifications</p>
+      <PopoverContent align="end" className="w-80 p-3">
+        <p className="px-2 pt-1 pb-2 text-[15px] font-bold">Notifications</p>
         {isPending ? (
           <LoadingBlock lines={3} className="p-2" />
         ) : isError ? (
@@ -53,7 +53,7 @@ export function Notifications() {
                       setOpen(false)
                       if (!n.readAt) markRead.mutate(n.id)
                     }}
-                    className="flex gap-3 rounded-lg p-2 hover:bg-muted"
+                    className="flex gap-3 rounded-xl p-2 hover:bg-muted"
                   >
                     <Icon className={`mt-0.5 size-4 shrink-0 ${tone}`} aria-hidden />
                     <span className="text-sm">

@@ -1,6 +1,7 @@
 /** content-service: posts, destinations, publishing, calendar, hashtag suggestions, exports. */
 import { apiConfig } from "@/lib/api/config"
 import { http, path } from "@/lib/api/http"
+import { contentGateway } from "@/lib/api/gateway-mode/content-gateway"
 import { contentMock } from "@/lib/api/mocks/content-mock"
 import type {
   CalendarEntry,
@@ -17,6 +18,8 @@ import type {
   PostCountsParams,
   PostFilters,
   PostInput,
+  PostMetadata,
+  PostMetadataRequest,
   PublishingStats,
   SchedulePostRequest,
   UpdatePostRequest,
@@ -33,6 +36,8 @@ export interface ContentService {
   exportPosts(workspaceId: string, format: ExportFormat, filters?: PostFilters): Promise<Blob>
   /** POST /workspaces/{workspaceId}/posts/hashtag-suggestions */
   suggestHashtags(workspaceId: string, body: HashtagSuggestionRequest): Promise<HashtagSuggestions>
+  /** POST /workspaces/{workspaceId}/posts/metadata */
+  generateMetadata(workspaceId: string, body: PostMetadataRequest): Promise<List<PostMetadata>>
   /** GET /workspaces/{workspaceId}/posts/{postId} */
   getPost(workspaceId: string, postId: string): Promise<Post>
   /** POST /workspaces/{workspaceId}/posts */
@@ -54,6 +59,8 @@ export interface ContentService {
 }
 
 const S = "content" as const
+/** A local AI model can take minutes to load before its first answer. */
+const AI_TIMEOUT_MS = 180_000
 
 const contentApi: ContentService = {
   listPosts: (id, params = {}) => http.get(S, path`/workspaces/${id}/posts`, { query: params }),
@@ -62,7 +69,9 @@ const contentApi: ContentService = {
     http.get(S, path`/workspaces/${id}/posts/publishing-stats`, { query: range }),
   exportPosts: (id, format, filters = {}) =>
     http.get(S, path`/workspaces/${id}/posts/export`, { query: { format, ...filters }, responseType: "blob" }),
-  suggestHashtags: (id, body) => http.post(S, path`/workspaces/${id}/posts/hashtag-suggestions`, { body }),
+  suggestHashtags: (id, body) => http.post(S, path`/workspaces/${id}/posts/hashtag-suggestions`, { body, timeoutMs: AI_TIMEOUT_MS }),
+  generateMetadata: (id, body) =>
+    http.post(S, path`/workspaces/${id}/posts/metadata`, { body, timeoutMs: AI_TIMEOUT_MS }),
   getPost: (id, postId) => http.get(S, path`/workspaces/${id}/posts/${postId}`),
   createPost: (id, body) => http.post(S, path`/workspaces/${id}/posts`, { body }),
   updatePost: (id, postId, body) => http.patch(S, path`/workspaces/${id}/posts/${postId}`, { body }),
@@ -76,4 +85,8 @@ const contentApi: ContentService = {
   getCalendar: (id, params) => http.get(S, path`/workspaces/${id}/calendar`, { query: params }),
 }
 
-export const contentService: ContentService = apiConfig.useMock.content ? contentMock : contentApi
+export const contentService: ContentService = apiConfig.gatewayMode
+  ? contentGateway
+  : apiConfig.useMock.content
+    ? contentMock
+    : contentApi

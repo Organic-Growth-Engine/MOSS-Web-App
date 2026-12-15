@@ -7,9 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -41,6 +41,13 @@
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
+  --shadow-panel: var(--panel-shadow);
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
   --color-popover-foreground: var(--popover-foreground);
@@ -56,90 +63,104 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Origin design tokens — taken from the Figma screens. */
+/* Origin design tokens — taken from the Create and Inbox design screens. */
 :root {
-  --background: #f7f7f9; /* page */
-  --foreground: #1f2024;
+  --background: #fcfafb; /* page */
+  --foreground: #161313;
   --card: #ffffff;
-  --card-foreground: #1f2024;
+  --card-foreground: #161313;
   --popover: #ffffff;
-  --popover-foreground: #1f2024;
-  --primary: #5753da;
+  --popover-foreground: #161313;
+  --primary: #1f1c1b; /* near-black actions */
   --primary-foreground: #ffffff;
-  --primary-soft: #eeedfc;
-  --secondary: #f2f2f5;
-  --secondary-foreground: #1f2024;
-  --muted: #f2f2f5;
-  --muted-foreground: #6b6e76;
-  --accent: #eeedfc;
-  --accent-foreground: #5753da;
-  --destructive: #c53030;
-  --destructive-soft: #fcefef;
-  --success: #1e7a46;
-  --success-soft: #eaf6ee;
-  --warning: #8a5a00;
-  --warning-soft: #fff6e6;
-  --info: #2f6fd6;
-  --info-soft: #eaf1fd;
-  --border: #e6e6eb;
-  --input: #e2e2e8;
-  --ring: #5753da;
-  --chart-1: #5753da;
-  --chart-2: #dddcf7;
-  --chart-3: #a9a7ee;
-  --chart-4: #1e7a46;
-  --chart-5: #8a5a00;
-  --radius: 0.5rem;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #1f2024;
-  --sidebar-primary: #5753da;
+  --primary-soft: #fdeee1; /* peach: active nav, selected rows, highlights */
+  --secondary: #f4f2f3;
+  --secondary-foreground: #161313;
+  --muted: #f4f2f3;
+  --muted-foreground: #6a666b;
+  --accent: #fdeee1;
+  --accent-foreground: #161313;
+  --brand: #fb8c1a; /* orange: unread dots, charts, focus */
+  --brand-soft: #fbd9b8;
+  --ink: #2b2826; /* the workspace card */
+  --ink-foreground: #ffffff;
+  --destructive: #c22f2f;
+  --destructive-soft: #fdeeee;
+  --success: #15753a;
+  --success-soft: #e9f7ee;
+  --warning: #865200;
+  --warning-soft: #fef5dc;
+  --info: #2456c2;
+  --info-soft: #e8eefc;
+  --violet: #5b30bd;
+  --violet-soft: #f0e8fc;
+  --border: #efebec;
+  --input: #e6e1e3;
+  --ring: #e0750c;
+  --chart-1: #fb8c1a;
+  --chart-2: #fbd9b8;
+  --chart-3: #1f1c1b;
+  --chart-4: #15753a;
+  --chart-5: #5b30bd;
+  --radius: 0.75rem;
+  --panel-shadow: 0 1px 2px rgb(60 30 10 / 0.03), 0 6px 24px rgb(60 30 10 / 0.035);
+  --sidebar: #fbf9fa;
+  --sidebar-foreground: #161313;
+  --sidebar-primary: #1f1c1b;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eeedfc;
-  --sidebar-accent-foreground: #5753da;
-  --sidebar-border: #e6e6eb;
-  --sidebar-ring: #5753da;
+  --sidebar-accent: #fdeee1;
+  --sidebar-accent-foreground: #161313;
+  --sidebar-border: #f0eced;
+  --sidebar-ring: #e0750c;
 }
 
 .dark {
-  --background: #121316;
-  --foreground: #ececef;
-  --card: #1b1c20;
-  --card-foreground: #ececef;
-  --popover: #1b1c20;
-  --popover-foreground: #ececef;
-  --primary: #6c68e8;
-  --primary-foreground: #ffffff;
-  --primary-soft: #2a2950;
-  --secondary: #26272c;
-  --secondary-foreground: #ececef;
-  --muted: #26272c;
-  --muted-foreground: #9a9ca4;
-  --accent: #2a2950;
-  --accent-foreground: #b3b1f5;
-  --destructive: #f07575;
-  --destructive-soft: #3a1f22;
-  --success: #5cc98a;
-  --success-soft: #1a2e23;
-  --warning: #f0c060;
-  --warning-soft: #33291a;
-  --info: #7aa8f5;
-  --info-soft: #1c2638;
-  --border: #2c2d33;
-  --input: #34353c;
-  --ring: #8784ef;
-  --chart-1: #7a76ee;
-  --chart-2: #34335c;
-  --chart-3: #5653a8;
-  --chart-4: #5cc98a;
-  --chart-5: #f0c060;
-  --sidebar: #1b1c20;
-  --sidebar-foreground: #ececef;
-  --sidebar-primary: #6c68e8;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #2a2950;
-  --sidebar-accent-foreground: #c9c7fa;
-  --sidebar-border: #2c2d33;
-  --sidebar-ring: #8784ef;
+  --background: #141211;
+  --foreground: #f3efec;
+  --card: #1d1a19;
+  --card-foreground: #f3efec;
+  --popover: #221f1d;
+  --popover-foreground: #f3efec;
+  --primary: #f4f0ec;
+  --primary-foreground: #1b1817;
+  --primary-soft: #3b2b1e;
+  --secondary: #292523;
+  --secondary-foreground: #f3efec;
+  --muted: #292523;
+  --muted-foreground: #a69e99;
+  --accent: #3b2b1e;
+  --accent-foreground: #fbe6d3;
+  --brand: #fb9a37;
+  --brand-soft: #5c4128;
+  --ink: #2c2826;
+  --ink-foreground: #ffffff;
+  --destructive: #f07f7f;
+  --destructive-soft: #3a2020;
+  --success: #62cc8c;
+  --success-soft: #1a2e22;
+  --warning: #f0c266;
+  --warning-soft: #352b17;
+  --info: #8bb0f8;
+  --info-soft: #1d273b;
+  --violet: #bda0f7;
+  --violet-soft: #2c2340;
+  --border: #302b29;
+  --input: #3c3633;
+  --ring: #fb9a37;
+  --chart-1: #fb9a37;
+  --chart-2: #5c4128;
+  --chart-3: #f4f0ec;
+  --chart-4: #62cc8c;
+  --chart-5: #bda0f7;
+  --panel-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  --sidebar: #181514;
+  --sidebar-foreground: #f3efec;
+  --sidebar-primary: #f4f0ec;
+  --sidebar-primary-foreground: #1b1817;
+  --sidebar-accent: #3b2b1e;
+  --sidebar-accent-foreground: #fbe6d3;
+  --sidebar-border: #2a2624;
+  --sidebar-ring: #fb9a37;
 }
 
 @layer base {
@@ -153,7 +174,7 @@
     @apply font-sans;
     -webkit-font-smoothing: antialiased;
   }
-  /* Visible keyboard focus everywhere: 2px indigo outline with a soft halo. */
+  /* Visible keyboard focus everywhere: 2px orange outline with a soft halo. */
   :where(a, button, input, textarea, select, [tabindex]):focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 1px;

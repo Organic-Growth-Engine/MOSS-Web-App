@@ -1,6 +1,7 @@
 /** accounts-service: social account connections (platform OAuth). */
 import { apiConfig } from "@/lib/api/config"
 import { http, path } from "@/lib/api/http"
+import { accountsGateway } from "@/lib/api/gateway-mode/accounts-gateway"
 import { accountsMock } from "@/lib/api/mocks/accounts-mock"
 import type {
   AuthorizationRedirect,
@@ -37,4 +38,8 @@ const accountsApi: AccountsService = {
     http.delete(S, path`/workspaces/${id}/social-accounts/${accountId}`, { responseType: "none" }),
 }
 
-export const accountsService: AccountsService = apiConfig.useMock.accounts ? accountsMock : accountsApi
+export const accountsService: AccountsService = apiConfig.gatewayMode
+  ? accountsGateway
+  : apiConfig.useMock.accounts
+    ? accountsMock
+    : accountsApi

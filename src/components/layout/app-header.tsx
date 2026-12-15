@@ -3,29 +3,31 @@
 import { Suspense, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { ChevronDown, MoreHorizontal, Plus } from "lucide-react"
+import { MoreHorizontal } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { isActive, mainNav, mobileTabs, titleFor } from "@/config/nav"
+import { useInboxUnread } from "@/lib/api/hooks/inbox"
 import { useWorkspace } from "@/lib/api/hooks/workspace-context"
-import { buttonVariants } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
-import { NavLinks, PlanCard } from "@/components/layout/app-sidebar"
+import { NavLinks } from "@/components/layout/app-sidebar"
 import { Notifications } from "@/components/layout/notifications"
 import { SearchTrigger } from "@/components/layout/search-dialog"
 import { UserMenu } from "@/components/layout/user-menu"
+import { WhatsNew } from "@/components/layout/whats-new"
+import { WorkspaceSwitcher } from "@/components/layout/workspace-switcher"
 import { brand } from "@/config/brand"
 
-/** Desktop top bar (lg+): search, Create post, notifications, account. */
+/** Desktop top bar (lg+): search on the left; notifications, what's new and account on the right. */
 export function AppTopbar() {
   return (
-    <header className="sticky top-0 z-20 hidden h-20 items-center gap-4 border-b bg-card/95 px-8 backdrop-blur lg:flex">
+    <header className="sticky top-0 z-20 hidden h-20 items-center gap-6 bg-background/90 px-7 backdrop-blur lg:flex">
       <SearchTrigger />
       <div className="ml-auto flex items-center gap-4">
-        <Link href="/compose" className={buttonVariants()}>
-          <Plus aria-hidden /> Create post
-        </Link>
         <Notifications />
+        <span aria-hidden className="h-6 w-px bg-border" />
+        <WhatsNew />
+        <span aria-hidden className="h-6 w-px bg-border" />
         <UserMenu />
       </div>
     </header>
@@ -41,17 +43,15 @@ function MobileTitle() {
 export function MobileHeader() {
   const { data: workspace } = useWorkspace()
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b bg-card/95 px-4 backdrop-blur lg:hidden">
+    <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur lg:hidden">
       <div className="min-w-0 flex-1">
-        <p className="truncate text-xl leading-tight">
+        <p className="truncate text-xl leading-tight font-bold tracking-tight">
           {/* The pathname is unknown while prerendering dynamic routes. */}
           <Suspense fallback={brand.name}>
             <MobileTitle />
           </Suspense>
         </p>
-        <p className="flex items-center gap-0.5 text-xs text-muted-foreground">
-          {workspace?.name ?? "\u00a0"} <ChevronDown className="size-3" aria-hidden />
-        </p>
+        <p className="truncate text-xs text-muted-foreground">{workspace?.name ?? " "}</p>
       </div>
       <Notifications />
       <UserMenu />
@@ -59,7 +59,7 @@ export function MobileHeader() {
   )
 }
 
-/** Mobile bottom tab bar: Dashboard, Calendar, Compose, Posts, More. */
+/** Mobile bottom tab bar: Home, Create, Schedule, Inbox, More. */
 export function MobileTabBar() {
   return (
     <Suspense fallback={<TabBar pathname={null} />}>
@@ -74,14 +74,17 @@ function CurrentTabBar() {
 
 function TabBar({ pathname }: { pathname: string | null }) {
   const [moreOpen, setMoreOpen] = useState(false)
+  const unread = useInboxUnread()
   const tabs = mainNav.filter((n) => mobileTabs.includes(n.href))
-  const moreActive = pathname !== null && !tabs.some((t) => isActive(pathname, t.href))
+  const moreActive = pathname !== null && !tabs.some((t) => isActive(pathname, t))
 
   const tabClass = (active: boolean) =>
     cn(
-      "flex flex-1 flex-col items-center gap-1 py-2 text-[11px]",
-      active ? "font-semibold text-primary" : "text-muted-foreground"
+      "flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium",
+      active ? "text-foreground" : "text-muted-foreground"
     )
+  const iconClass = (active: boolean) =>
+    cn("relative flex h-7 w-12 items-center justify-center rounded-full", active && "bg-primary-soft")
 
   return (
     <>
@@ -90,24 +93,31 @@ function TabBar({ pathname }: { pathname: string | null }) {
         className="fixed inset-x-0 bottom-0 z-30 flex border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         {tabs.map((t) => {
-          const active = pathname !== null && isActive(pathname, t.href)
+          const active = pathname !== null && isActive(pathname, t)
           return (
             <Link key={t.href} href={t.href} className={tabClass(active)} aria-current={active ? "page" : undefined}>
-              <t.icon className="size-5" strokeWidth={1.75} aria-hidden />
+              <span className={iconClass(active)}>
+                <t.icon className="size-5" strokeWidth={1.75} aria-hidden />
+                {t.badge === "inbox" && Boolean(unread) && (
+                  <span className="absolute top-0.5 right-2.5 size-2 rounded-full bg-brand ring-2 ring-card" />
+                )}
+              </span>
               {t.title}
             </Link>
           )
         })}
         <button type="button" onClick={() => setMoreOpen(true)} className={tabClass(moreActive)}>
-          <MoreHorizontal className="size-5" aria-hidden />
+          <span className={iconClass(moreActive)}>
+            <MoreHorizontal className="size-5" aria-hidden />
+          </span>
           More
         </button>
       </nav>
       <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
-        <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-2xl p-4">
+        <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-3xl p-4">
           <SheetTitle className="px-3 pt-2">Menu</SheetTitle>
           <NavLinks onNavigate={() => setMoreOpen(false)} />
-          <PlanCard />
+          <WorkspaceSwitcher />
         </SheetContent>
       </Sheet>
     </>
