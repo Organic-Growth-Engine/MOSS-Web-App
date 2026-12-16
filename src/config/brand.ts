@@ -1,6 +1,7 @@
-// Product name shown in the UI. The Figma design uses "origin".
+// Product name shown in the UI.
 export const brand = {
-  name: "origin",
+  name: "Origin",
   displayName: "Origin",
+  byline: "by OG Engine",
   supportEmail: "help@origin.example",
 } as const
